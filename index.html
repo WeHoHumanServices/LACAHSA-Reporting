@@ -1235,7 +1235,7 @@ function buildMonthMeta(fyKey){
 let ALL_QUARTERS=Object.keys(CONTRACT_YEARS).flatMap(k=>Object.values(buildQuarters(k)));
 let FY,REPORT_QUARTERS,FISCAL_MONTHS,FISCAL_MONTH_META;
 function contractYear(){return CONTRACT_YEARS[FY]}
-function currentContractYearKey(){let t=new Date().toISOString().slice(0,10),keys=Object.keys(CONTRACT_YEARS);return keys.find(k=>t>=CONTRACT_YEARS[k].start&&t<=CONTRACT_YEARS[k].end)||keys[keys.length-1]}
+function currentContractYearKey(){let t=todayStr(),keys=Object.keys(CONTRACT_YEARS);return keys.find(k=>t>=CONTRACT_YEARS[k].start&&t<=CONTRACT_YEARS[k].end)||keys[keys.length-1]}
 function applyContractYear(key){FY=key;REPORT_QUARTERS=buildQuarters(key);FISCAL_MONTHS=contractYear().months.map(m=>m[0]);FISCAL_MONTH_META=buildMonthMeta(key)}
 applyContractYear(currentContractYearKey());
 function fiscalMonthLabel(m){let meta=FISCAL_MONTH_META[m];return m+' '+(meta?meta.year:'')}
@@ -1273,9 +1273,10 @@ let _undoBuffer=null,_undoTimer=null;
 function showUndoToast(msg,restoreFn){_undoBuffer=restoreFn;clearTimeout(_undoTimer);let t=document.getElementById('undo-toast');if(!t)return;t.querySelector('.undo-msg').textContent=msg;t.classList.add('show');_undoTimer=setTimeout(()=>{t.classList.remove('show');_undoBuffer=null},8000)}
 async function performUndo(){let t=document.getElementById('undo-toast');if(t)t.classList.remove('show');clearTimeout(_undoTimer);let fn=_undoBuffer;_undoBuffer=null;if(fn)await fn()}
 
-function fiscalQuarter(d){if(!d)return'';let x=new Date(d+'T00:00:00');if(isNaN(x))return'';let t=x.toISOString().slice(0,10);for(const q of ALL_QUARTERS){if(t>=q.start&&t<=q.end)return q.label+' '+q.fy}let m=x.getMonth()+1;let y=x.getFullYear();if(m>=10)return 'Q1 FY '+(y+1);if(m<=3)return 'Q2 FY '+y;if(m<=6)return 'Q3 FY '+y;return 'Q4 FY '+y}function dateOnly(v){return v?String(v).slice(0,10):''}
+function fiscalQuarter(d){if(!d)return'';let x=new Date(d+'T00:00:00');if(isNaN(x))return'';let t=localISODate(x);for(const q of ALL_QUARTERS){if(t>=q.start&&t<=q.end)return q.label+' '+q.fy}let m=x.getMonth()+1;let y=x.getFullYear();if(m>=10)return 'Q1 FY '+(y+1);if(m<=3)return 'Q2 FY '+y;if(m<=6)return 'Q3 FY '+y;return 'Q4 FY '+y}function dateOnly(v){return v?String(v).slice(0,10):''}
 function betweenDates(d,start,end){d=dateOnly(d);return !!d&&d>=start&&d<=end}
-function todayStr(){return new Date().toISOString().slice(0,10)}
+function localISODate(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function todayStr(){return localISODate(new Date())}
 function overlapsQuarter(start,end,q){let s=dateOnly(start),e=dateOnly(end)||todayStr();if(!s)return false;return s<=q.end&&e>=q.start}
 // Post-closure follow-up check-ins (e.g., 90-day outcome calls) are documentation, not service activity.
 function isPostExitCheckin(h,e){let end=dateOnly(h&&h.assistance_end);return !!end&&e&&e.category==='Follow-up Check-in'&&dateOnly(e.date)>end}
@@ -1308,17 +1309,6 @@ function inReportQuarter(h,key=state.reportQuarter){
 }function ageBand(a){a=Number(a);if(!a)return'';if(a<18)return'Under 18';if(a<25)return'18-24';if(a<35)return'25-34';if(a<45)return'35-44';if(a<55)return'45-54';if(a<62)return'55-61';return'62+'}function stable(h){let ok=s=>s&&(s.includes('Permanently')||s.includes('Subsidized'));if(!h.housing_at_exit||!h.housing_90day)return'pending';return ok(h.housing_at_exit)&&ok(h.housing_90day)?'stable':'unstable'}function assistTotal(h){return (h.assistance_log||[]).reduce((s,e)=>s+Number(e.amount||0),0)}function sessions(h){return (h.service_log||[]).length}function scopedHouseholds(){if(isCity()&&state.agencyFilter!=='all')return state.households.filter(h=>h.agency_id===state.agencyFilter);return state.households}
 function canDeleteHH(h){return isCity() || (state.profile&&h.agency_id===state.profile.agency_id)}
 function outcomeSummary(h){let exited=h.filter(x=>x.housing_at_exit).length,active=h.length-exited,stableCount=h.filter(x=>stable(x)==='stable').length,unstableCount=h.filter(x=>stable(x)==='unstable').length,pending=h.filter(x=>stable(x)==='pending').length;return {active,exited,stableCount,unstableCount,pending,base:stableCount+unstableCount}}
-function quarterMetrics(h,key=state.reportQuarter){
-  let q=REPORT_QUARTERS[key];
-  let newIntakes=h.filter(x=>betweenDates(x.intake_date,q.start,q.end)).length;
-  let closedCases=h.filter(x=>betweenDates(x.assistance_end,q.start,q.end)||!!x.housing_at_exit).length;
-  let ongoingCases=h.filter(x=>{
-    let intake=dateOnly(x.intake_date);
-    let end=dateOnly(x.assistance_end);
-    return intake && intake<=q.end && (!end || end>=q.start);
-  }).length;
-  return {newIntakes,closedCases,ongoingCases};
-}
 
 async function init(){document.getElementById('login-form').onsubmit=login;document.getElementById('reset-password-btn').onclick=sendPasswordReset;document.getElementById('reset-password-form').onsubmit=updatePassword;document.getElementById('logout-btn').onclick=logout;document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>nav(b.dataset.view));document.getElementById('user-form').onsubmit=saveUser;if(DEMO_MODE){state.session={user:{email:'fgomez@weho.org'}};state.profile={email:'fgomez@weho.org',name:'Francisco Gomez',agency_id:'city',user_type:'city_admin',active:true};loadLocal();showApp();return}if(AUTH_REDIRECT_DETECTED)await new Promise(r=>setTimeout(r,400));let {data}=await sb.auth.getSession();if(passwordRecoveryMode&&data.session){state.session=data.session;showResetPassword()}else if(data.session){state.session=data.session;await loadProfile();cleanUrl();showApp()}else showLogin();sb.auth.onAuthStateChange((e,s)=>{setTimeout(async()=>{if(e==='SIGNED_OUT'){showLogin();return}if(e==='PASSWORD_RECOVERY'&&s){passwordRecoveryMode=true;state.session=s;showResetPassword();return}if(s&&e==='SIGNED_IN'){state.session=s;if(passwordRecoveryMode){showResetPassword();return}await loadProfile();cleanUrl();showApp()}},0)})}
 async function login(e){e.preventDefault();let email=document.getElementById('login-email').value.trim().toLowerCase(),password=document.getElementById('login-password').value,msg=document.getElementById('login-msg');msg.className='msg info';msg.textContent='Signing in…';if(DEMO_MODE){showApp();return}let {data,error}=await sb.auth.signInWithPassword({email,password});if(error){msg.className='msg err';msg.textContent='Sign-in failed: '+error.message+'. If you have not created a password yet, use “Forgot password / set first password.”'}else{state.session=data.session;await loadProfile();showApp()}}
@@ -1392,21 +1382,38 @@ function markFieldError(k){let el=document.getElementById('fld-'+k);if(el){el.cl
 function clearFieldErrors(){document.querySelectorAll('.field.error').forEach(el=>{el.classList.remove('error');el.removeAttribute('data-scrolled')})}
 let _autosaveTimer=null;
 function setAutosaveStatus(s){let el=document.getElementById('autosave-status');if(!el)return;el.className='autosave-status '+s;el.textContent=s==='saving'?'Saving…':s==='saved'?'Saved':s==='error'?'Save failed':''}
-function scheduleAutosave(){clearTimeout(_autosaveTimer);setAutosaveStatus('saving');_autosaveTimer=setTimeout(async()=>{let h=current();if(!h)return;if(!h.hh_id||!h.agency_id){setAutosaveStatus('');return}let ok=await persistHH(h);setAutosaveStatus(ok?'saved':'error')},900)}
+function scheduleAutosave(){clearTimeout(_autosaveTimer);setAutosaveStatus('saving');_autosaveTimer=setTimeout(async()=>{let h=current();if(!h)return;if(!h.hh_id||!h.agency_id){setAutosaveStatus('');return}let ok=await persistHH(h,{reload:false});setAutosaveStatus(ok?'saved':'error')},900)}
 
-async function persistHH(h){
+function sameStamp(a,b){let x=Date.parse(a),y=Date.parse(b);return !isNaN(x)&&!isNaN(y)&&x===y}
+// opts.reload: refresh all data after saving (explicit saves). Autosave skips it so edits typed mid-save are not lost.
+// opts.explicit: user clicked Save, so a conflict can be overridden after confirmation.
+async function persistHH(h,opts={}){
+  let reload=opts.reload!==false,explicit=!!opts.explicit;
   normalizeNinetyDayTiming(h);
   if(!validateHH(h)) return false;
+  if(!explicit&&h._conflict) return false;
   const payload=householdPayload(h);
   if(DEMO_MODE){let i=state.households.findIndex(x=>x.id===payload.id);if(i>=0)state.households[i]=payload;else state.households.unshift(payload);saveLocal();return true}
-  let {error}=await sb.from('rphp_households').upsert(payload,{onConflict:'id'}).select('id').single();
+  // Conflict check: stop if someone else saved this record after it was loaded here.
+  let srv=await sb.from('rphp_households').select('updated_at,updated_by').eq('id',payload.id).maybeSingle();
+  if(!srv.error&&srv.data&&h.updated_at&&!sameStamp(srv.data.updated_at,h.updated_at)){
+    let who=srv.data.updated_by||'another user',when=new Date(srv.data.updated_at).toLocaleString();
+    if(!explicit||!confirm(`${h.hh_id} was changed by ${who} on ${when} after you opened it.\n\nOK = overwrite their changes with yours.\nCancel = keep their version (reload the record and re-enter your changes).`)){
+      h._conflict=true;
+      if(explicit){await loadAll();let fresh=state.households.find(x=>x.id===payload.id);if(fresh)renderEditor(fresh);toast(`Reloaded ${h.hh_id} with ${who}'s latest version.`,'ok')}
+      else toast(`Not saved: ${h.hh_id} was changed by ${who}. Click Save Record to review.`,'err');
+      return false;
+    }
+  }
+  let {data:saved,error}=await sb.from('rphp_households').upsert(payload,{onConflict:'id'}).select('id,updated_at').single();
   if(error){
     console.error('Household save failed', error, payload);
     toast(friendlyDbError(error,'Save failed'),'err');
     return false
   }
+  h._conflict=false;h.updated_at=(saved&&saved.updated_at)||payload.updated_at;h.updated_by=payload.updated_by;h.program_id=payload.program_id;
   await logAct('Saved household',payload.hh_id,payload.agency_id);
-  await loadAll();
+  if(reload) await loadAll();
   return true
 }
 async function logAct(action,hh,agency){let row={id:uid('act'),program_id:state.program,action,hh_id:hh||null,agency_id:agency||null,actor_email:state.profile.email,created_at:new Date().toISOString()};if(DEMO_MODE){state.activity.unshift(row);saveLocal();return}let {error}=await sb.from('rphp_activity_log').insert(row);if(error)console.warn('Activity log insert failed',error)}
@@ -1480,7 +1487,7 @@ function renderHHList(){
   filterRows('');
 }
 function filterRows(q){q=(q||'').toLowerCase();let rows=document.querySelectorAll('#hh-tbody tr[data-page]');let pag=document.getElementById('hh-pagination');if(q){if(pag)pag.style.display='none';rows.forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')}else{if(pag)pag.style.display='';rows.forEach(r=>r.style.display=(r.dataset.page===String(_hhPage))?'':'none')}}
-function openHH(id){let h=state.households.find(x=>x.id===id);if(h)renderEditor(h)}function dateAttrs(){return `min="2025-01-01" max="2035-12-31" onkeydown="return false" onpaste="return false" onclick="this.showPicker&&this.showPicker()" onfocus="this.showPicker&&this.showPicker()"`}function field(h,k,label,type='text',opts=[]){let v=h[k]??'';if(type==='select')return`<div class="field" id="fld-${k}"><label>${label}</label><select onchange="updateHH('${k}',this.value)"><option value="">— Select —</option>${opts.map(o=>`<option value="${esc(o)}" ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;if(type==='textarea')return`<div class="field full" id="fld-${k}"><label>${label}</label><textarea onchange="updateHH('${k}',this.value)">${esc(v)}</textarea></div>`;let extra=type==='date'?dateAttrs():'';return`<div class="field" id="fld-${k}"><label>${label}</label><input type="${type}" ${extra} value="${esc(v)}" onchange="updateHH('${k}',this.value)"></div>`}
+function openHH(id){let h=state.households.find(x=>x.id===id);if(h)renderEditor(h)}function dateAttrs(){return `min="2025-01-01" max="2035-12-31" onclick="try{this.showPicker&&this.showPicker()}catch(e){}"`}function field(h,k,label,type='text',opts=[]){let v=h[k]??'';if(type==='select')return`<div class="field" id="fld-${k}"><label>${label}</label><select onchange="updateHH('${k}',this.value)"><option value="">— Select —</option>${opts.map(o=>`<option value="${esc(o)}" ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;if(type==='textarea')return`<div class="field full" id="fld-${k}"><label>${label}</label><textarea onchange="updateHH('${k}',this.value)">${esc(v)}</textarea></div>`;let extra=type==='date'?dateAttrs():'';return`<div class="field" id="fld-${k}"><label>${label}</label><input type="${type}" ${extra} value="${esc(v)}" onchange="updateHH('${k}',this.value)"></div>`}
 function setHHTab(t){state.hhTab=t;renderEditor(current())}
 function renderEditor(h){state.currentId=h.id;let hhTab=state.hhTab||'intake';document.querySelectorAll('.view').forEach(s=>s.classList.add('hidden'));document.getElementById('view-editor').classList.remove('hidden');document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));document.getElementById('view-editor').innerHTML=`<div class="page-head"><div><h1 class="page-title">Household Record • ${esc(h.hh_id)}</h1><p class="page-sub">${esc(agencyName(h.agency_id))}</p></div><div style="display:flex;gap:10px;align-items:center"><span id="autosave-status" class="autosave-status"></span>${canDeleteHH(h)?`<button class="btn danger" onclick="deleteHH('${h.id}')">Delete</button>`:''}<button class="btn secondary" onclick="nav('households')">Back</button><button class="btn" onclick="saveCurrent()">Save Record</button></div></div><div class="tabbar no-print"><button class="tabbtn ${hhTab==='intake'?'active':''}" onclick="setHHTab('intake')">1 &middot; Intake &amp; Eligibility</button><button class="tabbtn ${hhTab==='assistance'?'active':''}" onclick="setHHTab('assistance')">2 &middot; Assistance &amp; Services</button><button class="tabbtn ${hhTab==='outcomes'?'active':''}" onclick="setHHTab('outcomes')">3 &middot; Outcomes</button></div><div class="tabpane" style="display:${hhTab==='intake'?'block':'none'}">${identitySectionHtml(h)}<div class="section"><div class="section-title">Agency + Basic Tracking</div><div class="section-body"><div class="form-grid">${isCity()&&!h.profile_id?field(h,'agency_id','Agency','select',AGENCIES.filter(a=>a.id!=='city').map(a=>a.id)):''}${field(h,'hh_id','Household ID')}${field(h,'intake_date','Date of intake','date')}${field(h,'hh_composition','Household composition','select',HH_COMPOSITION)}${field(h,'hh_size','Household size','number')}${field(h,'monthly_income','Monthly household income','number')}${field(h,'housing_at_intake','Housing status at intake','select',HOUSING_STATUS_INTAKE)}</div></div></div><div class="section"><div class="section-title">Demographics of Primary Household Member</div><div class="section-body"><div class="form-grid">${field(h,'age_primary','Age','number')}<div class="field"><label>Age band</label><input readonly value="${esc(ageBand(h.age_primary))}"></div>${field(h,'race_ethnicity','Race / Ethnicity','select',RACE_ETHNICITY)}${field(h,'gender','Gender','select',GENDER)}${field(h,'transgender_optional','Client self-identifies as transgender?','select',['Yes','No'])}${field(h,'veteran','Veteran status','select',['Yes','No','Client Declined'])}${field(h,'disability','Disability status','select',['Yes','No','Client Declined'])}</div></div></div><div class="section"><div class="section-title">Eligibility + Crisis Documentation</div><div class="section-body"><div class="form-grid">${field(h,'eligible','Met program eligibility','select',['Yes','No'])}${field(h,'qualifying_event','Qualifying event / crisis','select',QUALIFYING_EVENT)}${field(h,'assistance_start','Date assistance began','date')}${field(h,'assistance_end','Date assistance ended','date')}${field(h,'arrears_flag','Rental arrears at intake?','select',['Yes','No'])}${field(h,'arrears_amount','Rental arrears owed at intake','number')}${field(h,'benefits_cert','Benefits Impact Consultation completed','select',['Yes','No'])}</div></div></div></div><div class="tabpane" style="display:${hhTab==='assistance'?'block':'none'}"><div class="section"><div class="section-title">Financial Assistance Disbursement Log</div><div class="section-body">${renderAssistLog(h)}<button class="btn subtle sm" onclick="addAssist()">+ Add disbursement</button></div></div><div class="section"><div class="section-title">Case Management / Services Log</div><div class="section-body">${renderServiceLog(h)}<button class="btn subtle sm" onclick="addService()">+ Add session</button></div></div></div><div class="tabpane" style="display:${hhTab==='outcomes'?'block':'none'}"><div class="section"><div class="section-title">Housing Outcomes</div><div class="section-body"><div class="form-grid">${field(h,'housing_at_entry','Housing status at program entry','select',HOUSING_STATUS_INTAKE)}${field(h,'housing_at_exit','Housing status at program exit','select',HOUSING_STATUS_FULL)}${field(h,'housing_90day','Housing status 90 days after exit','select',HOUSING_STATUS_FULL)}<div class="field"><label>Housing stability maintained at 90 days</label><input readonly value="${stable(h)==='stable'?'Yes — stable':stable(h)==='unstable'?'No — unstable':'Pending'}"></div>${ninetyDayCloseoutWarning(h)}${field(h,'success_story','Narrative / Success Story','textarea')}</div></div></div></div><div class="bottom-actions">${canDeleteHH(h)?`<button class="btn danger" onclick="deleteHH('${h.id}')">Delete Record</button>`:''}<button class="btn secondary" onclick="nav('households')">Cancel / Back to Households</button><button class="btn" onclick="saveCurrent()">Save Record</button></div>`}
 function current(){return state.households.find(x=>x.id===state.currentId)}
@@ -1488,7 +1495,7 @@ function addDays(dateStr,days){
   let d=new Date(dateOnly(dateStr)+'T00:00:00');
   if(isNaN(d))return'';
   d.setDate(d.getDate()+Number(days||0));
-  return d.toISOString().slice(0,10);
+  return localISODate(d);
 }
 function normalizeNinetyDayTiming(h){
   if(!h)return h;
@@ -1527,7 +1534,7 @@ function updateHH(k,v){
   renderEditor(h);
   scheduleAutosave();
 }
-async function saveCurrent(){clearTimeout(_autosaveTimer);let h=current();if(!h)return;let ok=await persistHH(h);if(ok){toast('Household saved','ok');state.currentId=null;nav('households')}}
+async function saveCurrent(){clearTimeout(_autosaveTimer);let h=current();if(!h)return;let ok=await persistHH(h,{explicit:true});if(ok){toast('Household saved','ok');state.currentId=null;nav('households')}}
 async function deleteHH(id){let h=state.households.find(x=>x.id===id);if(!h)return;if(!canDeleteHH(h)){toast('You do not have permission to delete this record.','err');return}if(!confirm('Delete household record '+h.hh_id+'?'))return;clearTimeout(_autosaveTimer);let hCopy=JSON.parse(JSON.stringify(h));if(DEMO_MODE){state.households=state.households.filter(x=>x.id!==id);await logAct('Deleted household',h.hh_id,h.agency_id);saveLocal();state.currentId=null;nav('households');showUndoToast('Record deleted.',async()=>{await persistHH(hCopy);await logAct('Restored household',hCopy.hh_id,hCopy.agency_id);toast('Record restored','ok');renderHHList()});return}let {error}=await sb.from('rphp_households').delete().eq('id',id);if(error){toast('Delete failed: '+error.message,'err');return}await logAct('Deleted household',h.hh_id,h.agency_id);state.currentId=null;await loadAll();nav('households');showUndoToast('Record deleted.',async()=>{await persistHH(hCopy);await logAct('Restored household',hCopy.hh_id,hCopy.agency_id);toast('Record restored','ok');renderHHList()})}
 function renderAssistLog(h){let rows=(h.assistance_log||[]).map((r,i)=>`<tr><td><input type="date" ${dateAttrs()} value="${esc(r.date||'')}" onchange="updAssist(${i},'date',this.value)"></td><td><select onchange="updAssist(${i},'type',this.value)"><option></option>${ASSISTANCE_TYPE.map(o=>`<option ${r.type===o?'selected':''}>${esc(o)}</option>`).join('')}</select></td><td><input type="number" value="${esc(r.amount||0)}" onchange="updAssist(${i},'amount',this.value)"></td><td>${esc(fiscalQuarter(r.date)||'—')}</td><td><input value="${esc(r.notes||'')}" onchange="updAssist(${i},'notes',this.value)"></td><td><button class="btn danger sm" onclick="delAssist(${i})">×</button></td></tr>`).join('');return`<table class="log-table"><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Quarter</th><th>Notes</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="6" style="color:var(--muted)">No disbursements entered.</td></tr>'}</tbody><tfoot><tr><td colspan="2"><strong>Total</strong></td><td><strong>${money(assistTotal(h))}</strong></td><td colspan="3"></td></tr></tfoot></table>`}
 function renderServiceLog(h){let rows=(h.service_log||[]).map((r,i)=>`<tr><td><input type="date" ${dateAttrs()} value="${esc(r.date||'')}" onchange="updService(${i},'date',this.value)"></td><td><select onchange="updService(${i},'category',this.value)"><option></option>${SERVICE_CATEGORY.map(o=>`<option ${r.category===o?'selected':''}>${esc(o)}</option>`).join('')}</select></td><td>${esc(fiscalQuarter(r.date)||'—')}</td><td><textarea class="service-notes" rows="2" placeholder="Optional notes — expands while typing" onchange="updService(${i},'notes',this.value)">${esc(r.notes||'')}</textarea></td><td><button class="btn danger sm" onclick="delService(${i})">×</button></td></tr>`).join('');return`<table class="log-table"><thead><tr><th>Date</th><th>Category</th><th>Quarter</th><th>Notes</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="5" style="color:var(--muted)">No sessions entered.</td></tr>'}</tbody><tfoot><tr><td colspan="3"><strong>Total sessions</strong></td><td colspan="2"><strong>${sessions(h)}</strong></td></tr></tfoot></table>`}
@@ -1731,8 +1738,7 @@ function _renderDashboardImpl(){
   draw('chartA','line',labels,amounts,'Financial assistance');
 }
 
-function breakdown(id,opts,h,fn){let total=h.length,counts={};opts.forEach(o=>counts[o]=0);h.forEach(x=>{let v=fn(x);if(counts[v]!=null)counts[v]++});document.getElementById(id).innerHTML=opts.filter(o=>counts[o]).map(o=>`<tr><td>${esc(o)}</td><td>${counts[o]} <span style="color:var(--muted);font-weight:500">(${pct(total?counts[o]/total:0)})</span></td></tr>`).join('')||'<tr><td colspan="2" style="text-align:center;color:var(--muted)">No data yet</td></tr>'}
-function drawDash(h){let qs=['Q1 FY26','Q2 FY26','Q3 FY26','Q4 FY26'],counts=qs.map(q=>h.filter(x=>fiscalQuarter(x.intake_date)===q).length),amounts=qs.map(q=>h.filter(x=>fiscalQuarter(x.intake_date)===q).reduce((s,x)=>s+assistTotal(x),0));draw('chartQ','bar',qs,counts,'Households');draw('chartA','line',qs,amounts,'Assistance $')}function draw(id,type,labels,data,label){
+function draw(id,type,labels,data,label){
   if(state.charts[id]){
     try{state.charts[id].destroy()}catch(e){}
   }
@@ -1791,7 +1797,6 @@ function drawDash(h){let qs=['Q1 FY26','Q2 FY26','Q3 FY26','Q4 FY26'],counts=qs.
   };
   state.charts[id]=new Chart(ctx,{type,data:{labels,datasets:[dataset]},options});
 }
-function chart(id,type,labels,data,label){draw(id,type,labels,data,label)}
 
 
 function reportSubmissionScope(){
@@ -1992,8 +1997,9 @@ function serviceCompareRows(base,qRange,yRange){let map={};base.forEach(x=>servi
 
 function breakdownRows(opts,h,fn){let total=h.length,counts={};opts.forEach(o=>counts[o]=0);h.forEach(x=>{let v=fn(x);if(counts[v]!=null)counts[v]++});return opts.filter(o=>counts[o]).map(o=>`<tr><td>${esc(o)}</td><td style="text-align:right"><strong>${counts[o]}</strong> (${pct(total?counts[o]/total:0)})</td></tr>`).join('')||'<tr><td>No data yet</td></tr>'}
 function renderUsers(){if(!isAdmin()){document.getElementById('view-users').innerHTML='<p>Admin access required.</p>';return}let rows=state.users.map(u=>`<tr><td><strong>${esc(u.name||'—')}</strong><br><span style="color:var(--muted)">${esc(u.email)}</span></td><td>${esc(agencyName(u.agency_id))}</td><td><span class="status ${u.user_type.startsWith('city')?'city':'agency'}">${esc(u.user_type.replace('_',' '))}</span></td><td><span class="status ${u.active?'active':'inactive'}">${u.active?'Active':'Inactive'}</span></td><td><button class="btn secondary sm" onclick="openUserModal('${escJs(u.email)}')">Edit</button> <button class="btn ${u.active?'danger':'subtle'} sm" onclick="setActive('${escJs(u.email)}',${!u.active})">${u.active?'Deactivate':'Reactivate'}</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty-cell"><div class="empty-state compact"><strong>No users found</strong><span>Add a user to grant platform access.</span></div></td></tr>';document.getElementById('view-users').innerHTML=`<div class="page-head"><div><h1 class="page-title">User Management</h1><p class="page-sub">Maintain name, email, agency affiliation, user type, and active status.</p></div><button class="btn" onclick="openUserModal()">+ Add User</button></div><div class="table-wrap"><table><thead><tr><th>User</th><th>Agency</th><th>User Type</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div>`}
-function populateAgencySelect(){let s=document.getElementById('um-agency');s.innerHTML=AGENCIES.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}function openUserModal(email=null){let u=email?(state.users||[]).find(x=>x.email===email):null;populateAgencySelect();document.getElementById('user-modal-title').textContent=u?'Edit User':'Add User';document.getElementById('um-original-email').value=u?.email||'';document.getElementById('um-name').value=u?.name||'';document.getElementById('um-email').value=u?.email||'';document.getElementById('um-agency').value=u?.agency_id||'apla';document.getElementById('um-role').value=u?.user_type||'agency_user';document.getElementById('um-active').value=String(u?.active??true);document.getElementById('user-modal').classList.add('open')}function closeUserModal(){document.getElementById('user-modal').classList.remove('open')}
-async function saveUser(e){e.preventDefault();let payload={p_email:document.getElementById('um-email').value.trim().toLowerCase(),p_name:document.getElementById('um-name').value.trim(),p_agency_id:document.getElementById('um-agency').value,p_user_type:document.getElementById('um-role').value,p_active:document.getElementById('um-active').value==='true'};if(DEMO_MODE){toast('Saved user (demo)','ok');closeUserModal();return}let {data,error}=await sb.functions.invoke('admin-create-user',{body:payload});if(error){let detail='';try{detail=(await error.context.json()).error||''}catch(_){}toast('User save failed: '+(detail||error.message),'err');return}if(data&&data.error){toast('User save failed: '+data.error,'err');return}if(data&&data.temp_password){toast('User saved. Login created \u2014 temporary password: '+data.temp_password,'ok')}else{toast('User saved','ok')}closeUserModal();await loadUsers();renderUsers()}
+function populateAgencySelect(){let s=document.getElementById('um-agency');s.innerHTML=AGENCIES.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}function openUserModal(email=null){let u=email?(state.users||[]).find(x=>x.email===email):null;populateAgencySelect();document.getElementById('user-modal-title').textContent=u?'Edit User':'Add User';document.getElementById('um-original-email').value=u?.email||'';document.getElementById('um-name').value=u?.name||'';document.getElementById('um-email').value=u?.email||'';document.getElementById('um-agency').value=u?.agency_id||'apla';document.getElementById('um-role').value=u?.user_type||'agency_user';document.getElementById('um-active').value=String(u?.active??true);document.getElementById('user-modal').classList.add('open')}let _userModalBody=null;function closeUserModal(){document.getElementById('user-modal').classList.remove('open');if(_userModalBody){let b=document.querySelector('#user-modal .modal-body');b.innerHTML=_userModalBody;_userModalBody=null;document.getElementById('user-form').onsubmit=saveUser}}
+async function saveUser(e){e.preventDefault();let payload={p_email:document.getElementById('um-email').value.trim().toLowerCase(),p_name:document.getElementById('um-name').value.trim(),p_agency_id:document.getElementById('um-agency').value,p_user_type:document.getElementById('um-role').value,p_active:document.getElementById('um-active').value==='true'};if(DEMO_MODE){toast('Saved user (demo)','ok');closeUserModal();return}let {data,error}=await sb.functions.invoke('admin-create-user',{body:payload});if(error){let detail='';try{detail=(await error.context.json()).error||''}catch(_){}toast('User save failed: '+(detail||error.message),'err');return}if(data&&data.error){toast('User save failed: '+data.error,'err');return}await loadUsers();renderUsers();if(data&&data.temp_password){showTempPassword(payload.p_email,data.temp_password);return}toast('User saved','ok');closeUserModal()}
+function showTempPassword(email,pw){let body=document.querySelector('#user-modal .modal-body');_userModalBody=body.innerHTML;document.getElementById('user-modal-title').textContent='Login created';body.innerHTML=`<p style="margin-top:0">A login was created for <strong>${esc(email)}</strong>. Share this temporary password securely (not by email with the username). It is shown only once.</p><div class="field"><label>Temporary password</label><input id="temp-pw" readonly value="${esc(pw)}" onclick="this.select()"></div><div style="display:flex;justify-content:flex-end;gap:10px"><button class="btn secondary" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('temp-pw').value).then(()=>toast('Copied','ok'))">Copy</button><button class="btn" onclick="closeUserModal()">Done</button></div>`}
 async function setActive(email,active){if(!confirm(`${active?'Reactivate':'Deactivate'} ${email}?`))return;let {error}=await sb.rpc('rphp_admin_set_user_active',{p_email:email,p_active:active});if(error){toast('Update failed: '+error.message,'err');return}toast('User updated','ok');await loadUsers();renderUsers()}
 function renderActivity(){let rows=state.activity.map(a=>`<tr><td>${new Date(a.created_at).toLocaleString()}</td><td>${esc(a.actor_email||'—')}</td><td>${esc(agencyName(a.agency_id))}</td><td>${esc(a.hh_id||'—')}</td><td>${esc(a.action)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty-cell"><div class="empty-state compact"><strong>No recent activity</strong><span>Administrative activity will appear here.</span></div></td></tr>';document.getElementById('view-activity').innerHTML=`<div class="page-head"><div><h1 class="page-title">Recent Activity</h1><p class="page-sub">Admin-only audit trail.</p></div></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>User</th><th>Agency</th><th>Household</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table></div>`}
 
@@ -2026,10 +2032,10 @@ function downloadText(filename, content, mime='text/csv;charset=utf-8;'){
   a.remove();
   URL.revokeObjectURL(a.href);
 }
-function exportFileDate(){return new Date().toISOString().slice(0,10)}
+function exportFileDate(){return todayStr()}
 function daysBetween(a,b){
   a=dateOnly(a);
-  b=dateOnly(b)||new Date().toISOString().slice(0,10);
+  b=dateOnly(b)||todayStr();
   if(!a) return '';
   let ad=new Date(a+'T00:00:00'), bd=new Date(b+'T00:00:00');
   if(isNaN(ad)||isNaN(bd)) return '';
@@ -2128,7 +2134,7 @@ function householdExportRows(households){
     housing_90day_early_days:h.housing_90day_early_days??'',
     stable_at_90_days:stableLabel(h),
     record_status:recordStatus(h),
-    days_enrolled:daysBetween(h.intake_date,h.assistance_end||new Date().toISOString().slice(0,10)),
+    days_enrolled:daysBetween(h.intake_date,h.assistance_end||todayStr()),
     total_assistance_amount:assistTotal(h),
     service_session_count:sessions(h),
     success_story:h.success_story||'',
