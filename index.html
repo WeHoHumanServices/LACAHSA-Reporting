@@ -2800,7 +2800,24 @@ async function loadProfilesAndFlags(){
 function profileOf(h){return h&&h.profile_id?state.profiles[h.profile_id]:null}
 function pendingFlagsFor(pid){return pid?(state.flags||[]).filter(f=>f.status==='pending'&&(f.household_id===pid||f.matched_household_id===pid)):[]}
 function clientCellHtml(h){let p=profileOf(h);if(!p)return `<span class="flag-badge" title="Add first name, last name and date of birth (or age) to enable duplicate checks">Identity missing</span>`;return esc(`${p.first_name} ${String(p.last_name||'').charAt(0)}.`)}
-function dupFlagBadge(h){return pendingFlagsFor(h&&h.profile_id).length?`<span class="flag-badge" title="Possible duplicate under City review">Duplicate review</span>`:''}
+function dupFlagBadge(h){let f=pendingFlagsFor(h&&h.profile_id);return f.length?`<span class="flag-badge" title="Possible duplicate under City review. Compare with ${esc(dupMatches(h.profile_id).map(m=>m.text).join('; '))}">Duplicate review</span>`:''}
+// The other side of each pending match: its record ID(s) where this user can see them, otherwise the agency.
+function dupMatches(pid){
+  let me=state.profiles[pid]||{};
+  return pendingFlagsFor(pid).map(f=>{
+    let oid=f.household_id===pid?f.matched_household_id:f.household_id,o=state.profiles[oid];
+    let recs=state.households.filter(x=>x.profile_id===oid);
+    if(!o)return{text:`a record at another agency (${f.tier} match)`,recs:[]};
+    let ids=recs.length?recs.map(x=>x.hh_id):[o.hh_code||'unlinked profile'];
+    let where=o.agency_id&&o.agency_id!==me.agency_id?` at ${agencyName(o.agency_id)}`:'';
+    return{text:`${ids.join(', ')}${where} (${f.tier} match)`,recs};
+  });
+}
+function dupCompareHtml(pid){
+  let ms=dupMatches(pid);if(!ms.length)return '';
+  let items=ms.map(m=>`${esc(m.text)}${m.recs.map(r=>` <a href="#" onclick="openHH('${r.id}');return false">Open ${esc(r.hh_id)}</a>`).join('')}`).join('; ');
+  return `<div class="closeout-warning" style="margin:0 0 14px"><strong>Possible duplicate under City review.</strong> Compare with ${items}.</div>`;
+}
 function canEditIdentity(){return !isCity()||isAdmin()}
 function identitySectionHtml(h){
   let p=profileOf(h);
@@ -2809,7 +2826,7 @@ function identitySectionHtml(h){
   }
   let flags=pendingFlagsFor(p.id);
   let addr=[p.address_line,p.unit,p.zip].filter(Boolean).join(', ')||'—';
-  return `<div class="section"><div class="section-title">Client Identity</div><div class="section-body">${flags.length?`<div class="closeout-warning" style="margin:0 0 14px">Possible duplicate under City review.</div>`:''}<div class="form-grid"><div class="field"><label>Name</label><input readonly value="${esc(p.first_name+' '+p.last_name)}"></div><div class="field"><label>Date of birth</label><input readonly value="${esc(p.dob?portalDate(p.dob):dobText(p))}"></div><div class="field"><label>Gender</label><input readonly value="${esc(p.gender||'—')}"></div><div class="field"><label>Address</label><input readonly value="${esc(addr)}"></div></div>${addressCheckSavedHtml(p)}${canEditIdentity()?`<button class="btn secondary sm" onclick="openIdentityModal('edit')">Edit identity</button>`:''}</div></div>`;
+  return `<div class="section"><div class="section-title">Client Identity</div><div class="section-body">${flags.length?dupCompareHtml(p.id):''}<div class="form-grid"><div class="field"><label>Name</label><input readonly value="${esc(p.first_name+' '+p.last_name)}"></div><div class="field"><label>Date of birth</label><input readonly value="${esc(p.dob?portalDate(p.dob):dobText(p))}"></div><div class="field"><label>Gender</label><input readonly value="${esc(p.gender||'—')}"></div><div class="field"><label>Address</label><input readonly value="${esc(addr)}"></div></div>${addressCheckSavedHtml(p)}${canEditIdentity()?`<button class="btn secondary sm" onclick="openIdentityModal('edit')">Edit identity</button>`:''}</div></div>`;
 }
 
 // ---------- Identity modal ----------
