@@ -1539,7 +1539,7 @@ function renderEditor(h){
 <div class="tabbar no-print">${tab('intake','1 &middot; Intake &amp; Eligibility')}${tab('assistance','2 &middot; Assistance &amp; Services')}${tab('outcomes','3 &middot; Outcomes')}</div>
 ${lac?`<div class="section no-print" id="compliance-panel"><div class="section-title">LACAHSA guidelines check</div><div class="section-body"><div style="color:var(--muted);font-size:13px">Loading…</div></div></div>`:''}
 <div class="tabpane" style="display:${hhTab==='intake'?'block':'none'}">
-<div id="sec-identity">${identitySectionHtml(h)}</div>
+<div id="sec-identity">${identitySectionHtml(h)}</div><div id="sec-related"></div>
 <div class="section"><div class="section-title">Household</div><div class="section-body"><div class="form-grid">${agencyFld}${hhIdFld}${field(h,'intake_date','Date of intake','date')}${field(h,'hh_composition','Household composition','select',HH_COMPOSITION)}${field(h,'hh_size','Household size','number')}</div></div></div>
 <div class="section"><div class="section-title">Eligibility</div><div class="section-body"><div class="form-grid">${field(h,'monthly_income','Monthly household income','number')}${field(h,'housing_at_intake','Housing status at intake','select',HOUSING_STATUS_INTAKE)}${lac?amiLineHtml(h):''}${field(h,'qualifying_event','Qualifying emergency','select',QUALIFYING_EVENT)}${field(h,'qualifying_event_date','Date of qualifying emergency','date')}${field(h,'benefits_cert','Benefits impact consultation completed','select',['Yes','No'])}${field(h,'eligible','Met program eligibility','select',['Yes','No'])}</div></div></div>
 <div class="section"><div class="section-title">Assistance period</div><div class="section-body"><div class="form-grid">${field(h,'assistance_start','Date assistance began','date')}${field(h,'assistance_end','Date assistance ended','date')}${field(h,'arrears_flag','Rental arrears at intake?','select',['Yes','No'])}${field(h,'arrears_amount','Rental arrears owed at intake','number')}</div></div></div>
@@ -1555,6 +1555,7 @@ ${followupSectionHtml(h)}
 </div>
 <div class="bottom-actions" style="justify-content:space-between;align-items:center">${canDeleteHH(h)?`<button class="delete-link" style="font-weight:600;font-size:13px" onclick="deleteHH('${h.id}')">Delete this record</button>`:'<span></span>'}<div style="display:flex;gap:10px"><button class="btn secondary" onclick="nav('households')">Back to Households</button><button class="btn" onclick="saveCurrent()">Save Record</button></div></div>`;
   if(lac)loadCompliancePanel(h);
+  loadRelated(h);
 }
 function lockedField(k,label,value,hint){return `<div class="field" id="fld-${k}"><label>${label} <span style="color:var(--muted);font-weight:400">· ${esc(hint)}</span></label><input readonly value="${esc(value==null||value===''?'—':value)}"></div>`}
 // Gender and age come from the client's identity profile, so the two can't disagree.
@@ -3077,6 +3078,32 @@ async function mountAddrCheck(){
 }
 
 
+
+// ---------- Assistance to the same client in other programs or at other agencies ----------
+// Limits (the $18,000 contract-year cap, $36,000 in 24 months, 6 months a year) count all of it.
+const CAP_YEAR=18000;
+async function loadRelated(h){
+  if(!h||!h.profile_id)return;
+  let rows;
+  if(DEMO_MODE)rows=(window.DEMO_RELATED||[]).filter(r=>r.base===h.id);
+  else{let {data,error}=await sb.rpc('rap_related_assistance',{p_record_id:h.id});if(error){console.warn('related',error);return}rows=data||[]}
+  if(state.currentId!==h.id)return;
+  let sec=document.getElementById('sec-related'),note=document.getElementById('fu-note');
+  let others=rows.filter(r=>!r.is_self);
+  if(!others.length){if(sec)sec.innerHTML='';if(note)note.innerHTML='';return}
+  let progShort=id=>(PROGRAMS[id]||{}).short||id;
+  let cyAll=rows.reduce((a,r)=>a+Number(r.cy_total||0),0),byProg={};
+  rows.forEach(r=>{byProg[progShort(r.program_id)]=(byProg[progShort(r.program_id)]||0)+Number(r.cy_total||0)});
+  let parts=Object.entries(byProg).filter(([,v])=>v>0).map(([k,v])=>`${esc(k)} ${money(v)}`).join(', ');
+  let pct=Math.min(100,Math.round(cyAll/CAP_YEAR*100)),tone=cyAll>CAP_YEAR?'bad':cyAll>CAP_YEAR-3000?'warn':'ok';
+  let period=r=>{let a=r.assistance_start||r.intake_date,b=r.assistance_end;return `${a?portalDate(a):'—'} – ${b?portalDate(b):'open'}`};
+  let trs=rows.map(r=>`<tr${r.is_self?' style="font-weight:600"':''}><td>${esc(progShort(r.program_id))}</td><td>${esc(agencyName(r.agency_id))}</td><td>${r.is_self?'This record':esc(r.hh_id||'Other agency')}</td><td>${esc(period(r))}</td><td style="text-align:right">${money(r.cy_total)}</td><td style="text-align:right">${money(r.total)}</td></tr>`).join('');
+  if(sec)sec.innerHTML=`<div class="section"><div class="section-title">Assistance across programs and agencies</div><div class="section-body"><div class="sl-line sl-${tone}" style="margin:0 0 10px"><span><strong>Combined this contract year: ${money(cyAll)} of the ${money(CAP_YEAR)} limit</strong> (${pct}%)${parts?' · '+parts:''}. LACAHSA limits count every program and agency.</span></div><div class="table-wrap"><table><thead><tr><th>Program</th><th>Agency</th><th>Record</th><th>Assistance period</th><th style="text-align:right">This contract year</th><th style="text-align:right">Total paid</th></tr></thead><tbody>${trs}</tbody></table></div><p style="margin:8px 0 0;font-size:12px;color:var(--muted)">Includes records for this client and matches at another agency that the City confirmed as the same household.</p></div></div>`;
+  let me=rows.find(r=>r.is_self),start=r=>r.assistance_start||r.intake_date||'';
+  let later=others.filter(r=>me&&start(r)>start(me)).sort((a,b)=>start(a)<start(b)?1:-1)[0];
+  if(note)note.innerHTML=later?`<div class="sl-line sl-warn" style="margin:0 0 10px"><span class="sl-icon">!</span><span>This client was later served by ${esc(progShort(later.program_id))} (${esc(agencyName(later.agency_id))}${later.hh_id?' · '+esc(later.hh_id):''}). Record follow-ups on that record instead, so the household is contacted once.</span></div>`:'';
+}
+
 // ---------- City duplicate review ----------
 let _dupes={filter:'pending',queue:[],overlaps:[]};
 
@@ -3084,7 +3111,7 @@ function followupSectionHtml(h){
   let end=dateOnly(h.assistance_end);
   let due=n=>{if(!end)return'after assistance ends';let d=new Date(end+'T00:00:00');d.setMonth(d.getMonth()+n);return'due '+portalDate(localISODate(d))};
   let row=(n,statusKey)=>`${field(h,'followup_'+n+'m_date',n+'-month follow-up date <span style="color:var(--muted);font-weight:400">('+due(n)+')</span>','date')}${field(h,statusKey,n+'-month housing status','select',FOLLOWUP_STATUS)}`;
-  return `<div class="section"><div class="section-title">Housing follow-up after assistance ends</div><div class="section-body"><p style="margin:0 0 10px;color:var(--muted);font-size:13px">Contact the household 3, 6 and 12 months after assistance ends and record where they are living. The 3-month follow-up is the 90-day outcome used in reports.</p><div class="form-grid">${row(3,'housing_90day')}${ninetyDayCloseoutWarning(h)?`<div class="field full">${ninetyDayCloseoutWarning(h)}</div>`:''}${row(6,'followup_6m_status')}${row(12,'followup_12m_status')}</div></div></div>`;
+  return `<div class="section"><div class="section-title">Housing follow-up after assistance ends</div><div class="section-body"><p style="margin:0 0 10px;color:var(--muted);font-size:13px">Contact the household 3, 6 and 12 months after assistance ends and record where they are living. The 3-month follow-up is the 90-day outcome used in reports.</p><div id="fu-note"></div><div class="form-grid">${row(3,'housing_90day')}${ninetyDayCloseoutWarning(h)?`<div class="field full">${ninetyDayCloseoutWarning(h)}</div>`:''}${row(6,'followup_6m_status')}${row(12,'followup_12m_status')}</div></div></div>`;
 }
 function compBadge(st,rv){
   if(rv)return `<span class="status exited">${esc(COMPLIANCE_REVIEW[rv]||rv)}</span>`;
