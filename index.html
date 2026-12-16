@@ -1158,7 +1158,7 @@ input[type="date"]{cursor:pointer;}
 <body>
 <div id="login" class="login"><div class="login-card"><div class="login-head"><p class="eyebrow">City of West Hollywood</p><h1>WeHo Rental Assistance Portal</h1></div><div class="login-body"><form id="login-form"><div class="field"><label>Email address</label><input type="email" id="login-email" required placeholder="name@agency.org" autocomplete="email"></div><div class="field"><label>Password</label><input type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password"></div><button class="btn" type="submit" style="width:100%">Sign in</button></form><button class="btn subtle" type="button" id="reset-password-btn" style="width:100%;margin-top:10px">Forgot password / set first password</button><div id="login-msg"></div></div></div></div>
 <div id="reset-password" class="login hidden"><div class="login-card"><div class="login-head"><p class="eyebrow">City of West Hollywood</p><h1>Set Your Password</h1></div><div class="login-body"><form id="reset-password-form"><div class="field"><label>New password</label><input type="password" id="new-password" required minlength="8" placeholder="At least 8 characters" autocomplete="new-password"></div><div class="field"><label>Confirm new password</label><input type="password" id="confirm-password" required minlength="8" placeholder="Re-enter password" autocomplete="new-password"></div><button class="btn" type="submit" style="width:100%">Save password</button></form><div id="reset-msg"></div></div></div></div>
-<div id="app" class="hidden"><header class="topbar"><div class="brand"><div class="logo"><img src="https://www.governmentjobs.com/AgencyPages/weho/agencyImages/download/weho_white_on_blue.jpg" alt="City of West Hollywood logo"></div><div><div class="brand-title" id="brand-title">WeHo Rental Assistance Portal</div><div class="brand-sub"><span id="brand-program">—</span> · <span id="brand-year">FY26</span></div></div></div><div class="top-actions"><label class="year-picker">Program<select id="program-select" aria-label="Program" onchange="switchProgram(this.value)"></select></label><label class="year-picker">Contract year<select id="contract-year-select" aria-label="Contract year" onchange="changeContractYear(this.value)"></select></label><span class="pill" id="agency-pill">—</span><span class="pill" id="role-pill">—</span><span class="pill" id="user-pill">—</span><button class="btn secondary sm" id="logout-btn"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg><span>Sign out</span></button></div></header><div class="shell"><aside class="side"><div class="side-label">Workspace</div><button class="navbtn active" data-view="home"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Home</span></button><button class="navbtn" data-view="dashboard"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></button><button class="navbtn" data-view="households"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Households</span></button><button class="navbtn" data-view="export"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg><span>Program Report</span></button><button class="navbtn" data-view="fiscal"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M16 15h2"/></svg><span>Fiscal Reporting</span></button><button class="navbtn city-only hidden" data-view="dupes"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="4"/><circle cx="16" cy="16" r="4"/><path d="M11 11l2 2"/></svg><span>Duplicate Review</span></button><div class="side-label" style="margin-top:24px">Administration</div><button class="navbtn admin-only" data-view="users"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a6 6 0 0 1 6-6h1"/><circle cx="17" cy="17" r="3"/><path d="M17 12v2M17 20v2M12 17h2M20 17h2"/></svg><span>User Management</span></button><button class="navbtn admin-only" data-view="activity"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M3 12H1"/></svg><span>Recent Activity</span></button><button class="navbtn export-only" data-view="backup"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14a2 2 0 0 0 2-2v-3"/><path d="M3 16v3a2 2 0 0 0 2 2"/></svg><span>Data Exports</span></button></aside><main class="main"><div id="year-band" class="year-band no-print hidden"></div><section id="view-home" class="view"></section><section id="view-dashboard" class="view hidden"></section><section id="view-households" class="view hidden"></section><section id="view-editor" class="view hidden"></section><section id="view-export" class="view hidden"></section><section id="view-fiscal" class="view hidden"></section><section id="view-users" class="view hidden"></section><section id="view-activity" class="view hidden"></section><section id="view-backup" class="view hidden"></section><section id="view-dupes" class="view hidden"></section></main></div></div>
+<div id="app" class="hidden"><header class="topbar"><div class="brand"><div class="logo"><img src="https://www.governmentjobs.com/AgencyPages/weho/agencyImages/download/weho_white_on_blue.jpg" alt="City of West Hollywood logo"></div><div><div class="brand-title" id="brand-title">WeHo Rental Assistance Portal</div><div class="brand-sub"><span id="brand-program">—</span> · <span id="brand-year">FY26</span></div></div></div><div class="top-actions"><label class="year-picker">Program<select id="program-select" aria-label="Program" onchange="switchProgram(this.value)"></select></label><label class="year-picker">Contract year<select id="contract-year-select" aria-label="Contract year" onchange="changeContractYear(this.value)"></select></label><span class="pill" id="agency-pill">—</span><span class="pill" id="role-pill">—</span><span class="pill" id="user-pill">—</span><button class="btn secondary sm" id="logout-btn"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg><span>Sign out</span></button></div></header><div class="shell"><aside class="side"><div class="side-label">Workspace</div><button class="navbtn active" data-view="home"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Home</span></button><button class="navbtn" data-view="dashboard"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></button><button class="navbtn" data-view="households"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Households</span></button><button class="navbtn" data-view="export"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg><span>Program Report</span></button><button class="navbtn" data-view="fiscal"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M16 15h2"/></svg><span>Fiscal Reporting</span></button><button class="navbtn" data-view="compliance"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg><span>LACAHSA Compliance</span></button><button class="navbtn city-only hidden" data-view="dupes"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="4"/><circle cx="16" cy="16" r="4"/><path d="M11 11l2 2"/></svg><span>Duplicate Review</span></button><div class="side-label" style="margin-top:24px">Administration</div><button class="navbtn admin-only" data-view="users"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a6 6 0 0 1 6-6h1"/><circle cx="17" cy="17" r="3"/><path d="M17 12v2M17 20v2M12 17h2M20 17h2"/></svg><span>User Management</span></button><button class="navbtn admin-only" data-view="activity"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M3 12H1"/></svg><span>Recent Activity</span></button><button class="navbtn export-only" data-view="backup"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14a2 2 0 0 0 2-2v-3"/><path d="M3 16v3a2 2 0 0 0 2 2"/></svg><span>Data Exports</span></button></aside><main class="main"><div id="year-band" class="year-band no-print hidden"></div><section id="view-home" class="view"></section><section id="view-dashboard" class="view hidden"></section><section id="view-households" class="view hidden"></section><section id="view-editor" class="view hidden"></section><section id="view-export" class="view hidden"></section><section id="view-fiscal" class="view hidden"></section><section id="view-users" class="view hidden"></section><section id="view-activity" class="view hidden"></section><section id="view-backup" class="view hidden"></section><section id="view-dupes" class="view hidden"></section><section id="view-compliance" class="view hidden"></section></main></div></div>
 <div id="user-modal" class="modal"><div class="modal-card"><div class="modal-head"><strong id="user-modal-title">Add User</strong><button class="btn secondary sm" onclick="closeUserModal()">Close</button></div><div class="modal-body"><form id="user-form"><input type="hidden" id="um-original-email"><div class="form-grid"><div class="field"><label>Name</label><input id="um-name" required></div><div class="field"><label>Email</label><input id="um-email" type="email" required></div><div class="field"><label>Agency affiliation</label><select id="um-agency" required></select></div><div class="field"><label>User type</label><select id="um-role" required><option value="agency_user">Agency User</option><option value="agency_admin">Agency Admin</option><option value="city_viewer">City Viewer</option><option value="city_admin">City Admin</option></select></div><div class="field"><label>Status</label><select id="um-active"><option value="true">Active</option><option value="false">Inactive</option></select></div></div><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px"><button type="button" class="btn secondary" onclick="closeUserModal()">Cancel</button><button class="btn" type="submit">Save User</button></div></form></div></div></div>
 <div id="program-picker" class="login hidden"><div class="login-card" style="max-width:560px"><div class="login-head"><p class="eyebrow">City of West Hollywood</p><h1>Select a program</h1></div><div class="login-body"><div id="program-picker-options" style="display:grid;gap:12px"></div></div></div></div><div id="identity-modal" class="modal"><div class="modal-card" style="max-width:780px"><div class="modal-head"><strong id="identity-modal-title">Client identity</strong><button class="btn secondary sm" onclick="closeIdentityModal()">Close</button></div><div class="modal-body" id="identity-modal-body" style="max-height:78vh;overflow:auto"></div></div></div><div id="toast" class="toast"></div><div id="undo-toast" class="undo-toast no-print"><span class="undo-msg"></span><button onclick="performUndo()">Undo</button></div>
 <script>
@@ -1256,6 +1256,9 @@ async function changeContractYear(key){
 }
 const HH_COMPOSITION=['Single Adult','Adult Couple (no children)','Single Parent w/ Children','Two Parents w/ Children','Multi-generational','Other'];
 const HOUSING_STATUS_INTAKE=['Permanently Housed - Lease in own name','Permanently Housed - On lease w/ others','Doubled-up / Couch Surfing','Rental w/ Eviction Notice','Hotel/Motel (self-pay)','Subsidized Housing','Other'];
+const FOLLOWUP_STATUS=['Same unit','Other stable housing','Eviction notice or UD filed','Homeless or in shelter','Deceased','Unable to contact'];
+const COMPLIANCE_REVIEW={reviewed_ok:'Reviewed — OK',exception_approved:'Exception approved',needs_correction:'Needs agency correction'};
+const COMPLIANCE_CATS=['Eligibility','Assistance limits','Duplication & follow-up'];
 const HOUSING_STATUS_FULL=[...HOUSING_STATUS_INTAKE.slice(0,5),'Emergency Shelter','Transitional Housing','Unsheltered',...HOUSING_STATUS_INTAKE.slice(5)];
 const HOUSING_EXIT_OPTIONS=HOUSING_STATUS_FULL;
 const HOUSING_INTAKE=HOUSING_STATUS_INTAKE;
@@ -1342,6 +1345,10 @@ function householdPayload(h){
     disability: h.disability || null,
     eligible: h.eligible || null,
     qualifying_event: h.qualifying_event || null,
+    qualifying_event_date: cleanDate(h.qualifying_event_date),
+    followup_3m_date: cleanDate(h.followup_3m_date), followup_3m_status: h.followup_3m_status || null,
+    followup_6m_date: cleanDate(h.followup_6m_date), followup_6m_status: h.followup_6m_status || null,
+    followup_12m_date: cleanDate(h.followup_12m_date), followup_12m_status: h.followup_12m_status || null,
     assistance_start: cleanDate(h.assistance_start),
     assistance_end: cleanDate(h.assistance_end),
     arrears_flag: h.arrears_flag || null,
@@ -1417,7 +1424,7 @@ async function persistHH(h,opts={}){
   return true
 }
 async function logAct(action,hh,agency){let row={id:uid('act'),program_id:state.program,action,hh_id:hh||null,agency_id:agency||null,actor_email:state.profile.email,created_at:new Date().toISOString()};if(DEMO_MODE){state.activity.unshift(row);saveLocal();return}let {error}=await sb.from('rphp_activity_log').insert(row);if(error)console.warn('Activity log insert failed',error)}
-function nav(v){document.querySelectorAll('.view').forEach(s=>s.classList.add('hidden'));document.getElementById('view-'+v).classList.remove('hidden');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='home')renderHome();if(v==='dashboard')renderDashboard();if(v==='households')renderHHList();if(v==='export')renderExport();if(v==='fiscal')renderFiscal();if(v==='users')renderUsers();if(v==='activity')renderActivity();if(v==='backup')renderBackup();if(v==='dupes')renderDupes()}
+function nav(v){document.querySelectorAll('.view').forEach(s=>s.classList.add('hidden'));document.getElementById('view-'+v).classList.remove('hidden');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='home')renderHome();if(v==='dashboard')renderDashboard();if(v==='households')renderHHList();if(v==='export')renderExport();if(v==='fiscal')renderFiscal();if(v==='users')renderUsers();if(v==='activity')renderActivity();if(v==='backup')renderBackup();if(v==='dupes')renderDupes();if(v==='compliance')renderCompliance()}
 function signedCalendarDays(fromDate,toDate){
   let a=new Date(dateOnly(fromDate)+'T00:00:00'),b=new Date(dateOnly(toDate)+'T00:00:00');
   if(isNaN(a)||isNaN(b))return null;
@@ -1489,7 +1496,8 @@ function renderHHList(){
 function filterRows(q){q=(q||'').toLowerCase();let rows=document.querySelectorAll('#hh-tbody tr[data-page]');let pag=document.getElementById('hh-pagination');if(q){if(pag)pag.style.display='none';rows.forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')}else{if(pag)pag.style.display='';rows.forEach(r=>r.style.display=(r.dataset.page===String(_hhPage))?'':'none')}}
 function openHH(id){let h=state.households.find(x=>x.id===id);if(h)renderEditor(h)}function dateAttrs(){return `min="2025-01-01" max="2035-12-31" onclick="try{this.showPicker&&this.showPicker()}catch(e){}"`}function field(h,k,label,type='text',opts=[]){let v=h[k]??'';if(type==='select')return`<div class="field" id="fld-${k}"><label>${label}</label><select onchange="updateHH('${k}',this.value)"><option value="">— Select —</option>${opts.map(o=>`<option value="${esc(o)}" ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;if(type==='textarea')return`<div class="field full" id="fld-${k}"><label>${label}</label><textarea onchange="updateHH('${k}',this.value)">${esc(v)}</textarea></div>`;let extra=type==='date'?dateAttrs():'';return`<div class="field" id="fld-${k}"><label>${label}</label><input type="${type}" ${extra} value="${esc(v)}" onchange="updateHH('${k}',this.value)"></div>`}
 function setHHTab(t){state.hhTab=t;renderEditor(current())}
-function renderEditor(h){state.currentId=h.id;let hhTab=state.hhTab||'intake';document.querySelectorAll('.view').forEach(s=>s.classList.add('hidden'));document.getElementById('view-editor').classList.remove('hidden');document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));document.getElementById('view-editor').innerHTML=`<div class="page-head"><div><h1 class="page-title">Household Record • ${esc(h.hh_id)}</h1><p class="page-sub">${esc(agencyName(h.agency_id))}</p></div><div style="display:flex;gap:10px;align-items:center"><span id="autosave-status" class="autosave-status"></span>${canDeleteHH(h)?`<button class="btn danger" onclick="deleteHH('${h.id}')">Delete</button>`:''}<button class="btn secondary" onclick="nav('households')">Back</button><button class="btn" onclick="saveCurrent()">Save Record</button></div></div><div class="tabbar no-print"><button class="tabbtn ${hhTab==='intake'?'active':''}" onclick="setHHTab('intake')">1 &middot; Intake &amp; Eligibility</button><button class="tabbtn ${hhTab==='assistance'?'active':''}" onclick="setHHTab('assistance')">2 &middot; Assistance &amp; Services</button><button class="tabbtn ${hhTab==='outcomes'?'active':''}" onclick="setHHTab('outcomes')">3 &middot; Outcomes</button></div><div class="tabpane" style="display:${hhTab==='intake'?'block':'none'}">${identitySectionHtml(h)}<div class="section"><div class="section-title">Agency + Basic Tracking</div><div class="section-body"><div class="form-grid">${isCity()&&!h.profile_id?field(h,'agency_id','Agency','select',AGENCIES.filter(a=>a.id!=='city').map(a=>a.id)):''}${field(h,'hh_id','Household ID')}${field(h,'intake_date','Date of intake','date')}${field(h,'hh_composition','Household composition','select',HH_COMPOSITION)}${field(h,'hh_size','Household size','number')}${field(h,'monthly_income','Monthly household income','number')}${field(h,'housing_at_intake','Housing status at intake','select',HOUSING_STATUS_INTAKE)}</div></div></div><div class="section"><div class="section-title">Demographics of Primary Household Member</div><div class="section-body"><div class="form-grid">${field(h,'age_primary','Age','number')}<div class="field"><label>Age band</label><input readonly value="${esc(ageBand(h.age_primary))}"></div>${field(h,'race_ethnicity','Race / Ethnicity','select',RACE_ETHNICITY)}${field(h,'gender','Gender','select',GENDER)}${field(h,'transgender_optional','Client self-identifies as transgender?','select',['Yes','No'])}${field(h,'veteran','Veteran status','select',['Yes','No','Client Declined'])}${field(h,'disability','Disability status','select',['Yes','No','Client Declined'])}</div></div></div><div class="section"><div class="section-title">Eligibility + Crisis Documentation</div><div class="section-body"><div class="form-grid">${field(h,'eligible','Met program eligibility','select',['Yes','No'])}${field(h,'qualifying_event','Qualifying event / crisis','select',QUALIFYING_EVENT)}${field(h,'assistance_start','Date assistance began','date')}${field(h,'assistance_end','Date assistance ended','date')}${field(h,'arrears_flag','Rental arrears at intake?','select',['Yes','No'])}${field(h,'arrears_amount','Rental arrears owed at intake','number')}${field(h,'benefits_cert','Benefits Impact Consultation completed','select',['Yes','No'])}</div></div></div></div><div class="tabpane" style="display:${hhTab==='assistance'?'block':'none'}"><div class="section"><div class="section-title">Financial Assistance Disbursement Log</div><div class="section-body">${renderAssistLog(h)}<button class="btn subtle sm" onclick="addAssist()">+ Add disbursement</button></div></div><div class="section"><div class="section-title">Case Management / Services Log</div><div class="section-body">${renderServiceLog(h)}<button class="btn subtle sm" onclick="addService()">+ Add session</button></div></div></div><div class="tabpane" style="display:${hhTab==='outcomes'?'block':'none'}"><div class="section"><div class="section-title">Housing Outcomes</div><div class="section-body"><div class="form-grid">${field(h,'housing_at_entry','Housing status at program entry','select',HOUSING_STATUS_INTAKE)}${field(h,'housing_at_exit','Housing status at program exit','select',HOUSING_STATUS_FULL)}${field(h,'housing_90day','Housing status 90 days after exit','select',HOUSING_STATUS_FULL)}<div class="field"><label>Housing stability maintained at 90 days</label><input readonly value="${stable(h)==='stable'?'Yes — stable':stable(h)==='unstable'?'No — unstable':'Pending'}"></div>${ninetyDayCloseoutWarning(h)}${field(h,'success_story','Narrative / Success Story','textarea')}</div></div></div></div><div class="bottom-actions">${canDeleteHH(h)?`<button class="btn danger" onclick="deleteHH('${h.id}')">Delete Record</button>`:''}<button class="btn secondary" onclick="nav('households')">Cancel / Back to Households</button><button class="btn" onclick="saveCurrent()">Save Record</button></div>`}
+const _renderEditorBase=renderEditor;renderEditor=function(h){_renderEditorBase(h);if(h&&(h.program_id||state.program)==='weho_lacahsa')loadCompliancePanel(h)};
+function renderEditor(h){state.currentId=h.id;let hhTab=state.hhTab||'intake';document.querySelectorAll('.view').forEach(s=>s.classList.add('hidden'));document.getElementById('view-editor').classList.remove('hidden');document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));document.getElementById('view-editor').innerHTML=`<div class="page-head"><div><h1 class="page-title">Household Record • ${esc(h.hh_id)}</h1><p class="page-sub">${esc(agencyName(h.agency_id))}</p></div><div style="display:flex;gap:10px;align-items:center"><span id="autosave-status" class="autosave-status"></span>${canDeleteHH(h)?`<button class="btn danger" onclick="deleteHH('${h.id}')">Delete</button>`:''}<button class="btn secondary" onclick="nav('households')">Back</button><button class="btn" onclick="saveCurrent()">Save Record</button></div></div><div class="tabbar no-print"><button class="tabbtn ${hhTab==='intake'?'active':''}" onclick="setHHTab('intake')">1 &middot; Intake &amp; Eligibility</button><button class="tabbtn ${hhTab==='assistance'?'active':''}" onclick="setHHTab('assistance')">2 &middot; Assistance &amp; Services</button><button class="tabbtn ${hhTab==='outcomes'?'active':''}" onclick="setHHTab('outcomes')">3 &middot; Outcomes</button></div>${(h.program_id||state.program)==='weho_lacahsa'?`<div class="section no-print" id="compliance-panel"><div class="section-title">LACAHSA guidelines check</div><div class="section-body"><div style="color:var(--muted);font-size:13px">Loading…</div></div></div>`:''}<div class="tabpane" style="display:${hhTab==='intake'?'block':'none'}">${identitySectionHtml(h)}<div class="section"><div class="section-title">Agency + Basic Tracking</div><div class="section-body"><div class="form-grid">${isCity()&&!h.profile_id?field(h,'agency_id','Agency','select',AGENCIES.filter(a=>a.id!=='city').map(a=>a.id)):''}${field(h,'hh_id','Household ID')}${field(h,'intake_date','Date of intake','date')}${field(h,'hh_composition','Household composition','select',HH_COMPOSITION)}${field(h,'hh_size','Household size','number')}${field(h,'monthly_income','Monthly household income','number')}${field(h,'housing_at_intake','Housing status at intake','select',HOUSING_STATUS_INTAKE)}</div></div></div><div class="section"><div class="section-title">Demographics of Primary Household Member</div><div class="section-body"><div class="form-grid">${field(h,'age_primary','Age','number')}<div class="field"><label>Age band</label><input readonly value="${esc(ageBand(h.age_primary))}"></div>${field(h,'race_ethnicity','Race / Ethnicity','select',RACE_ETHNICITY)}${field(h,'gender','Gender','select',GENDER)}${field(h,'transgender_optional','Client self-identifies as transgender?','select',['Yes','No'])}${field(h,'veteran','Veteran status','select',['Yes','No','Client Declined'])}${field(h,'disability','Disability status','select',['Yes','No','Client Declined'])}</div></div></div><div class="section"><div class="section-title">Eligibility + Crisis Documentation</div><div class="section-body"><div class="form-grid">${field(h,'eligible','Met program eligibility','select',['Yes','No'])}${field(h,'qualifying_event','Qualifying event / crisis','select',QUALIFYING_EVENT)}${field(h,'qualifying_event_date','Date of qualifying emergency','date')}${field(h,'assistance_start','Date assistance began','date')}${field(h,'assistance_end','Date assistance ended','date')}${field(h,'arrears_flag','Rental arrears at intake?','select',['Yes','No'])}${field(h,'arrears_amount','Rental arrears owed at intake','number')}${field(h,'benefits_cert','Benefits Impact Consultation completed','select',['Yes','No'])}</div></div></div></div><div class="tabpane" style="display:${hhTab==='assistance'?'block':'none'}"><div class="section"><div class="section-title">Financial Assistance Disbursement Log</div><div class="section-body">${renderAssistLog(h)}<button class="btn subtle sm" onclick="addAssist()">+ Add disbursement</button></div></div><div class="section"><div class="section-title">Case Management / Services Log</div><div class="section-body">${renderServiceLog(h)}<button class="btn subtle sm" onclick="addService()">+ Add session</button></div></div></div><div class="tabpane" style="display:${hhTab==='outcomes'?'block':'none'}"><div class="section"><div class="section-title">Housing Outcomes</div><div class="section-body"><div class="form-grid">${field(h,'housing_at_entry','Housing status at program entry','select',HOUSING_STATUS_INTAKE)}${field(h,'housing_at_exit','Housing status at program exit','select',HOUSING_STATUS_FULL)}${field(h,'housing_90day','Housing status 90 days after exit','select',HOUSING_STATUS_FULL)}<div class="field"><label>Housing stability maintained at 90 days</label><input readonly value="${stable(h)==='stable'?'Yes — stable':stable(h)==='unstable'?'No — unstable':'Pending'}"></div>${ninetyDayCloseoutWarning(h)}${field(h,'success_story','Narrative / Success Story','textarea')}</div></div></div>${followupSectionHtml(h)}</div><div class="bottom-actions">${canDeleteHH(h)?`<button class="btn danger" onclick="deleteHH('${h.id}')">Delete Record</button>`:''}<button class="btn secondary" onclick="nav('households')">Cancel / Back to Households</button><button class="btn" onclick="saveCurrent()">Save Record</button></div>`}
 function current(){return state.households.find(x=>x.id===state.currentId)}
 function addDays(dateStr,days){
   let d=new Date(dateOnly(dateStr)+'T00:00:00');
@@ -2684,7 +2692,7 @@ function switchProgram(id){if(id&&id!==state.program)enterProgram(id)}
 async function loadProfilesAndFlags(){
   if(DEMO_MODE)return;
   let [p,f]=await Promise.all([
-    sb.from('rap_households').select('id,agency_id,hh_code,first_name,last_name,dob,birth_year,birth_year_estimated,gender,address_line,unit,zip'),
+    sb.from('rap_households').select('id,agency_id,hh_code,first_name,last_name,dob,birth_year,birth_year_estimated,gender,address_line,unit,zip,geo_lat,geo_lng,geo_source,geo_in_weho,street_list'),
     sb.from('rap_duplicate_flags').select('id,household_id,matched_household_id,scope,tier,status')
   ]);
   if(p.error)console.warn('Profile load failed',p.error);else state.profiles=Object.fromEntries((p.data||[]).map(x=>[x.id,x]));
@@ -2702,7 +2710,7 @@ function identitySectionHtml(h){
   }
   let flags=pendingFlagsFor(p.id);
   let addr=[p.address_line,p.unit,p.zip].filter(Boolean).join(', ')||'—';
-  return `<div class="section"><div class="section-title">Client Identity</div><div class="section-body">${flags.length?`<div class="closeout-warning" style="margin:0 0 14px">Possible duplicate under City review.</div>`:''}<div class="form-grid"><div class="field"><label>Name</label><input readonly value="${esc(p.first_name+' '+p.last_name)}"></div><div class="field"><label>Date of birth</label><input readonly value="${esc(dobText(p))}"></div><div class="field"><label>Gender</label><input readonly value="${esc(p.gender||'—')}"></div><div class="field"><label>Address</label><input readonly value="${esc(addr)}"></div></div>${canEditIdentity()?`<button class="btn secondary sm" onclick="openIdentityModal('edit')">Edit identity</button>`:''}</div></div>`;
+  return `<div class="section"><div class="section-title">Client Identity</div><div class="section-body">${flags.length?`<div class="closeout-warning" style="margin:0 0 14px">Possible duplicate under City review.</div>`:''}<div class="form-grid"><div class="field"><label>Name</label><input readonly value="${esc(p.first_name+' '+p.last_name)}"></div><div class="field"><label>Date of birth</label><input readonly value="${esc(dobText(p))}"></div><div class="field"><label>Gender</label><input readonly value="${esc(p.gender||'—')}"></div><div class="field"><label>Address</label><input readonly value="${esc(addr)}"></div></div>${addressCheckSavedHtml(p)}${canEditIdentity()?`<button class="btn secondary sm" onclick="openIdentityModal('edit')">Edit identity</button>`:''}</div></div>`;
 }
 
 // ---------- Identity modal ----------
@@ -2716,7 +2724,7 @@ function openIdentityModal(mode){
   _idm={mode,agency,profileId:p?p.id:null,
     intakeDate:(h&&dateOnly(h.intake_date))||todayStr(),
     form:{first_name:p?p.first_name:'',last_name:p?p.last_name:'',dob:p?(p.dob||''):'',age:(h&&h.age_primary!=null&&h.age_primary!=='')?String(h.age_primary):(p&&!p.dob&&p.birth_year?String(new Date(((h&&dateOnly(h.intake_date))||todayStr())+'T00:00:00').getFullYear()-p.birth_year):''),gender:p?(p.gender||''):(h&&h.gender)||'',address_line:p?(p.address_line||''):'',unit:p?(p.unit||''):'',zip:p?(p.zip||''):''},
-    check:null,cert:{base:false,overrideReason:'',overrideCert:false,crossType:'',verification:'',crossExplanation:'',crossCert:false},busy:false,error:''};
+    geo:p&&p.geo_lat!=null?{lat:p.geo_lat,lng:p.geo_lng,source:p.geo_source||''}:null,geoChanged:false,check:null,cert:{base:false,overrideReason:'',overrideCert:false,crossType:'',verification:'',crossExplanation:'',crossCert:false},busy:false,error:''};
   document.getElementById('identity-modal-title').textContent=mode==='new'?'New household — client identity & duplicate check':mode==='link'?'Add client identity & duplicate check':'Edit client identity';
   renderIdentityModal();
   document.getElementById('identity-modal').classList.add('open');
@@ -2732,10 +2740,11 @@ function renderIdentityModal(){
   let action=_idm.mode==='edit'
     ?`<button class="btn" onclick="saveIdentityEdit()">Save changes</button>`
     :`<button class="btn" onclick="runIdentityCheck()">Check for existing records</button>`;
-  document.getElementById('identity-modal-body').innerHTML=`<p class="section-intro" style="margin:0 0 10px">Enter date of birth when known. If it is unknown, enter the client's age at intake; the duplicate check will use an estimated birth year.</p><div class="form-grid">${agencySel}${idmField('first_name','First name')}${idmField('last_name','Last name')}${idmField('dob','Date of birth','date')}${idmField('age','Age at intake (if date of birth unknown)','number')}${idmField('gender','Gender','select',GENDER)}${idmField('address_line','Street address (rental unit)')}${idmField('unit','Unit / Apt')}${idmField('zip','ZIP')}</div><div style="display:flex;justify-content:flex-end;gap:10px"><button class="btn secondary" onclick="closeIdentityModal()">Cancel</button>${action}</div><div id="idm-results" style="margin-top:16px"></div>`;
+  document.getElementById('identity-modal-body').innerHTML=`<p class="section-intro" style="margin:0 0 10px">Enter date of birth when known. If it is unknown, enter the client's age at intake; the duplicate check will use an estimated birth year.</p><div class="form-grid">${agencySel}${idmField('first_name','First name')}${idmField('last_name','Last name')}${idmField('dob','Date of birth','date')}${idmField('age','Age at intake (if date of birth unknown)','number')}${idmField('gender','Gender','select',GENDER)}${idmField('address_line','Street address (rental unit)')}${idmField('unit','Unit / Apt')}${idmField('zip','ZIP')}</div>${addrCheckBlockHtml()}<div style="display:flex;justify-content:flex-end;gap:10px"><button class="btn secondary" onclick="closeIdentityModal()">Cancel</button>${action}</div><div id="idm-results" style="margin-top:16px"></div>`;
   renderIdmResults();
+  mountAddrCheck();
 }
-function idmSet(k,v){_idm.form[k]=v;if(_idm.mode!=='edit'&&_idm.check){_idm.check=null;renderIdmResults()}}
+function idmSet(k,v){_idm.form[k]=v;if(['address_line','zip'].includes(k)){if(_idm.geo){_idm.geo=null;_idm.geoChanged=true;_addr.marker&&_addr.map&&(_addr.map.removeLayer(_addr.marker),_addr.marker=null)}refreshAddrCheck()}if(_idm.mode!=='edit'&&_idm.check){_idm.check=null;renderIdmResults()}}
 function idmCert(k,v){_idm.cert[k]=v;let b=document.getElementById('idm-create');if(b)b.disabled=!idmReady()}
 function idmValidate(){
   let f=_idm.form;
@@ -2798,6 +2807,7 @@ async function createIdentity(){
     let {data,error}=await sb.rpc('rap_create_household',{p_profile:profile,p_cert:cert});
     if(error){_idm.busy=false;_idm.error=friendlyDbError(error,'Could not create profile');renderIdmResults();return}
     pid=data.household_id;flags=data.flags_created||0;
+    if(_idm.geo){let g=await sb.from('rap_households').update({geo_lat:_idm.geo.lat,geo_lng:_idm.geo.lng,geo_source:_idm.geo.source}).eq('id',pid);if(g.error)console.warn('Pin save failed',g.error)}
     await loadProfilesAndFlags();
   }
   let p=state.profiles[pid]||{id:pid,...profile};
@@ -2827,6 +2837,7 @@ async function saveIdentityEdit(){
   if(!idmValidate())return;
   let f=_idm.form,pid=_idm.profileId;
   let row={first_name:f.first_name.trim(),last_name:f.last_name.trim(),dob:f.dob||null,gender:f.gender||null,address_line:f.address_line||null,unit:f.unit||null,zip:f.zip||null,updated_by:state.profile.email};
+  if(_idm.geoChanged)Object.assign(row,{geo_lat:_idm.geo?_idm.geo.lat:null,geo_lng:_idm.geo?_idm.geo.lng:null,geo_source:_idm.geo?_idm.geo.source:null});
   if(!f.dob){row.birth_year=birthYearFromAge(f.age,_idm.intakeDate);row.birth_year_estimated=true}
   if(DEMO_MODE){Object.assign(state.profiles[pid],row);closeIdentityModal();renderEditor(current());return}
   let before=(state.flags||[]).length;
@@ -2838,8 +2849,201 @@ async function saveIdentityEdit(){
   toast((state.flags||[]).length>before?'Identity updated. Possible match sent to City review.':'Identity updated.','ok');
 }
 
+
+// ---------- Address check (same method as the Interim Housing Portal) ----------
+// The address is mapped with the City's address locator (OpenStreetMap as a fallback, or a pin on the map)
+// and tested against the City boundary; it is also checked against the City Street Address List (10/29/14).
+// The database re-runs both checks on save, so this screen is a guide.
+const WEHO_LOCATOR='https://gis.weho.org/arcgis/rest/services/AddressLocator_Comp/GeocodeServer/findAddressCandidates';
+const OSM_SEARCH='https://nominatim.openstreetmap.org/search';
+let _addr={boundary:null,map:null,marker:null,L:null,slTimer:null,sl:null};
+async function loadWehoBoundary(){
+  if(_addr.boundary||DEMO_MODE)return _addr.boundary;
+  let {data,error}=await sb.from('rap_geo_boundaries').select('geojson,min_lng,min_lat,max_lng,max_lat').eq('key','west_hollywood').maybeSingle();
+  if(error||!data){console.warn('boundary unavailable',error);return null}
+  return _addr.boundary=data;
+}
+function pointInWeho(lng,lat){
+  let b=_addr.boundary;if(!b||lng==null||lat==null)return null;
+  if(lng<b.min_lng||lng>b.max_lng||lat<b.min_lat||lat>b.max_lat)return false;
+  let g=b.geojson,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
+  let inRing=ring=>{let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){let [xi,yi]=ring[i],[xj,yj]=ring[j];if(((yi>lat)!==(yj>lat))&&(lng<(xj-xi)*(lat-yi)/(yj-yi)+xi))inside=!inside}return inside};
+  return polys.some(p=>inRing(p[0])&&!p.slice(1).some(inRing));
+}
+async function geocodeWeho(street,zip){
+  let q=String(street||'').trim();if(!q)return null;
+  try{
+    let u=`${WEHO_LOCATOR}?SingleLine=${encodeURIComponent(q+(zip?' '+zip:''))}&outSR=4326&maxLocations=1&f=json`;
+    let r=await fetch(u).then(x=>x.json()),c=r&&r.candidates&&r.candidates[0];
+    if(c&&c.score>=85)return{lat:c.location.y,lng:c.location.x,label:c.address,source:'City of West Hollywood address locator'};
+  }catch(e){console.warn('city locator',e)}
+  for(let t of [`${q}, West Hollywood, CA${zip?' '+zip:''}`,`${q}${zip?' '+zip:''}`]){
+    try{
+      let u=`${OSM_SEARCH}?q=${encodeURIComponent(t)}&format=jsonv2&limit=1&countrycodes=us`;
+      let r=await fetch(u,{headers:{'Accept-Language':'en'}}).then(x=>x.json());
+      if(r&&r[0])return{lat:Number(r[0].lat),lng:Number(r[0].lon),label:r[0].display_name,source:'OpenStreetMap'};
+    }catch(e){console.warn('osm',e)}
+  }
+  return null;
+}
+function loadLeaflet(){
+  if(window.L)return Promise.resolve(window.L);
+  if(_addr.leafletPromise)return _addr.leafletPromise;
+  return _addr.leafletPromise=new Promise(res=>{
+    let css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+    let sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';sc.onload=()=>res(window.L||null);sc.onerror=()=>res(null);document.head.appendChild(sc);
+  });
+}
+function streetListText(sl){
+  if(!sl)return null;
+  let st=String(sl.street||'').replace(/\.$/,''),rng=sl.ranges?String(sl.ranges).replace(/;/g,', ').replace(/\bO\b/g,'(odd)').replace(/\bE\b/g,'(even)').replace(/\bla\b/g,'in L.A.'):'';
+  let ranges=rng?`<span class="sl-ranges">West Hollywood addresses on this street: ${esc(rng)}</span>`:'';
+  switch(sl.result){
+    case 'in_weho':return{tone:'ok',text:`On the City street list: ${sl.number} ${esc(st)}.`,ranges};
+    case 'partial':return{tone:'warn',text:`${sl.number} ${esc(st)} is split between West Hollywood and a neighboring city. Confirm with the City.`,ranges};
+    case 'in_la':return{tone:'bad',text:`The City street list places ${sl.number} ${esc(st)} in the City of Los Angeles.`,ranges};
+    case 'none':return{tone:'bad',text:`The City street list shows no West Hollywood addresses on ${sl.number!=null?'that block of ':''}${esc(st)}.`,ranges:''};
+    case 'outside':return{tone:'bad',text:`${esc(st)} is a West Hollywood street, but ${sl.number} is outside its West Hollywood range.`,ranges};
+    case 'street_listed':return{tone:'ok',text:`${esc(st)} is on the City street list. Add the street number to check the exact address.`,ranges};
+    case 'not_listed':return{tone:'bad',text:`${esc(sl.text||'This street')} is not on the City street list.`,ranges:''};
+  }
+  return null;
+}
+function addrVerdict(inside,sl){
+  let listIn=sl&&['in_weho','street_listed'].includes(sl.result),listOut=sl&&['in_la','outside','none','not_listed'].includes(sl.result);
+  return{disagree:(inside===true&&listOut)||(inside===false&&listIn&&sl.number!=null),listIn,listOut};
+}
+function addrLinesHtml(inside,source,sl,hasPin){
+  let map=!hasPin?`<div class="sl-line sl-warn"><span class="sl-icon">!</span><span>Not mapped yet. Click <strong>Check address</strong>, or click the spot on the map.</span></div>`
+    :inside===true?`<div class="sl-line sl-ok"><span class="sl-icon">&#10003;</span><span><strong>Inside West Hollywood city limits.</strong><span class="sl-src">${esc(source||'')}</span></span></div>`
+    :inside===false?`<div class="sl-line sl-bad"><span class="sl-icon">&#10007;</span><span><strong>Outside West Hollywood city limits.</strong> LACAHSA assistance is for West Hollywood residents.<span class="sl-src">${esc(source||'')}</span></span></div>`
+    :`<div class="sl-line sl-warn"><span class="sl-icon">!</span><span>The City boundary didn’t load. Try again shortly.</span></div>`;
+  let t=streetListText(sl),v=addrVerdict(hasPin?inside:null,sl);
+  let list=t?`<div class="sl-line sl-${v.disagree?'warn':t.tone}"><span class="sl-icon">${t.tone==='ok'?'&#10003;':t.tone==='warn'?'!':'&#10007;'}</span><span>${t.text}${t.ranges}${v.disagree?'<strong class="sl-flag">The map and the street list disagree. Check the pin, or confirm with the City.</strong>':''}<span class="sl-src">City Street Address List, updated 10/29/14</span></span></div>`:'';
+  return map+list;
+}
+function addressCheckSavedHtml(p){
+  if(!p||!p.address_line)return '';
+  return `<div style="margin:2px 0 12px"><div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:2px">Address check</div>${addrLinesHtml(p.geo_in_weho,p.geo_source,p.street_list,p.geo_lat!=null)}</div>`;
+}
+function addrCheckBlockHtml(){
+  return `<div class="addr-check" style="margin:4px 0 14px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><button type="button" class="btn secondary sm" onclick="findAddrOnMap()">Check address</button><span style="font-size:12px;color:var(--muted)">Maps the address and checks it against the City boundary and the City street list. You can drag the pin or click the map.</span></div><div id="idm-map" style="height:220px;border:1px solid var(--line,#e2e8f0);border-radius:8px"></div><div id="idm-addr-status"></div></div>`;
+}
+async function refreshAddrCheck(){
+  if(!_idm)return;
+  clearTimeout(_addr.slTimer);
+  _addr.slTimer=setTimeout(async()=>{
+    let a=_idm&&_idm.form.address_line;
+    if(!a||DEMO_MODE){_addr.sl=DEMO_MODE?(window.DEMO_STREETLIST||null):null}
+    else{let {data,error}=await sb.rpc('rap_street_list_check',{p_address:a});_addr.sl=error?null:data}
+    drawAddrStatus();
+  },250);
+}
+function drawAddrStatus(){
+  let el=document.getElementById('idm-addr-status');if(!el||!_idm)return;
+  let g=_idm.geo,inside=g?pointInWeho(g.lng,g.lat):null;
+  el.innerHTML=_idm.form.address_line||g?addrLinesHtml(inside,g&&g.source,_addr.sl,!!g):'';
+}
+function setAddrPin(lat,lng,source){
+  _idm.geo={lat:Number(Number(lat).toFixed(6)),lng:Number(Number(lng).toFixed(6)),source};_idm.geoChanged=true;
+  if(_addr.map&&_addr.L){
+    if(!_addr.marker){_addr.marker=_addr.L.marker([lat,lng],{draggable:true}).addTo(_addr.map);_addr.marker.on('dragend',()=>{let q=_addr.marker.getLatLng();setAddrPin(q.lat,q.lng,'Pin placed on map')})}
+    else _addr.marker.setLatLng([lat,lng]);
+    _addr.map.setView([lat,lng],Math.max(_addr.map.getZoom(),16));
+  }
+  drawAddrStatus();
+}
+async function findAddrOnMap(){
+  let el=document.getElementById('idm-addr-status'),f=_idm.form;
+  if(!String(f.address_line||'').trim()){if(el)el.innerHTML='<div class="sl-line sl-warn"><span class="sl-icon">!</span><span>Enter the street address first.</span></div>';return}
+  if(el)el.innerHTML='<div class="sl-line"><span>Looking it up…</span></div>';
+  let hit=DEMO_MODE?(window.DEMO_GEOCODE||null):await geocodeWeho(f.address_line,f.zip);
+  if(!hit){drawAddrStatus();if(el)el.insertAdjacentHTML('afterbegin','<div class="sl-line sl-warn"><span class="sl-icon">!</span><span>Address not found. Click the spot on the map instead.</span></div>');return}
+  setAddrPin(hit.lat,hit.lng,hit.source);
+}
+async function mountAddrCheck(){
+  _addr.map=null;_addr.marker=null;_addr.sl=null;
+  await loadWehoBoundary();
+  refreshAddrCheck();
+  let mapEl=document.getElementById('idm-map');if(!mapEl)return;
+  let L=await loadLeaflet();_addr.L=L;
+  if(!_idm||!document.getElementById('idm-map'))return;
+  if(!L){mapEl.innerHTML='<div style="padding:12px;font-size:12px;color:var(--muted)">The map didn’t load. Use Check address instead.</div>';mapEl.style.height='auto';drawAddrStatus();return}
+  _addr.map=L.map(mapEl,{scrollWheelZoom:false}).setView([34.09,-118.3617],14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(_addr.map);
+  if(_addr.boundary){let layer=L.geoJSON(_addr.boundary.geojson,{style:{color:'#1f3a5f',weight:2,fillColor:'#c9a227',fillOpacity:.08}}).addTo(_addr.map);_addr.map.fitBounds(layer.getBounds(),{padding:[10,10]})}
+  _addr.map.on('click',e=>setAddrPin(e.latlng.lat,e.latlng.lng,'Pin placed on map'));
+  if(_idm.geo){let g=_idm.geo,ch=_idm.geoChanged;setAddrPin(g.lat,g.lng,g.source);_idm.geoChanged=ch}
+  setTimeout(()=>_addr.map&&_addr.map.invalidateSize(),150);
+  drawAddrStatus();
+}
+(function(){let c=document.createElement('style');c.textContent=`.sl-line{display:flex;gap:8px;align-items:flex-start;margin-top:6px;padding:7px 10px;border-radius:6px;font-size:12.5px;line-height:1.45;background:#f1f5f9}.sl-line .sl-icon{font-weight:800;min-width:12px}.sl-line .sl-ranges,.sl-line .sl-src{display:block;color:#5b6472;font-size:11.5px}.sl-line .sl-flag{display:block;margin-top:2px}.sl-ok{background:#E8F5EC;color:#1E6B3A}.sl-warn{background:#FFF4DD;color:#7A5200}.sl-bad{background:#FDECEA;color:#8C1D18}`;document.head.appendChild(c)})();
+
 // ---------- City duplicate review ----------
 let _dupes={filter:'pending',queue:[],overlaps:[]};
+
+function followupSectionHtml(h){
+  if((h.program_id||state.program)!=='weho_lacahsa')return '';
+  let due=n=>{let e=dateOnly(h.assistance_end);if(!e)return'after assistance ends';let d=new Date(e+'T00:00:00');d.setMonth(d.getMonth()+n);return'due '+portalDate(localISODate(d))};
+  let row=(n)=>`${field(h,'followup_'+n+'m_date',n+'-month follow-up date <span style="color:var(--muted);font-weight:400">('+due(n)+')</span>','date')}${field(h,'followup_'+n+'m_status',n+'-month housing status','select',FOLLOWUP_STATUS)}`;
+  return `<div class="section"><div class="section-title">Housing follow-up after last payment (3, 6 and 12 months)</div><div class="section-body"><p style="margin:0 0 10px;color:var(--muted);font-size:13px">Contact the household at 3, 6 and 12 months after assistance ends and record where they are living. Required by Exhibit G-2 (Amendment No. 2).</p><div class="form-grid">${row(3)}${row(6)}${row(12)}</div></div></div>`;
+}
+function compBadge(st,rv){
+  if(rv)return `<span class="status exited">${esc(COMPLIANCE_REVIEW[rv]||rv)}</span>`;
+  return {pass:'<span class="status exited">Meets guideline</span>',warn:'<span class="status overdue">Needs attention</span>',due:'<span class="status due-today">Due now</span>',info:'<span class="status upcoming">Note</span>',na:'<span class="status" style="background:#f1f5f9;color:#64748b">Not yet applicable</span>'}[st]||esc(st);
+}
+let _comp={rows:[],filter:'open',agency:'all',cat:'all',open:{}};
+async function fetchCompliance(recordId){
+  if(DEMO_MODE)return (window.DEMO_COMPLIANCE||[]).filter(r=>!recordId||r.record_id===recordId);
+  let {data,error}=await sb.rpc('rap_lacahsa_compliance',recordId?{p_record_id:recordId}:{});
+  if(error){toast('Compliance check error: '+error.message,'err');return []}
+  return data||[];
+}
+async function loadCompliancePanel(h){
+  let el=document.getElementById('compliance-panel');if(!el)return;
+  if(!h.id){el.querySelector('.section-body').innerHTML='<div style="color:var(--muted);font-size:13px">Save the record to run the guidelines check.</div>';return}
+  let rows=await fetchCompliance(h.id);
+  el=document.getElementById('compliance-panel');if(!el||state.currentId!==h.id)return;if(!rows.length){el.querySelector('.section-body').innerHTML='<div style="color:var(--muted);font-size:13px">Save the record to run the guidelines check.</div>';return}
+  let open=rows.filter(r=>(r.status==='warn'||r.status==='due')&&!r.review_status);
+  let body=COMPLIANCE_CATS.map(cat=>{let rs=rows.filter(r=>r.category===cat);if(!rs.length)return'';
+    return `<div style="margin-top:8px"><div style="font-weight:600;font-size:13px;margin-bottom:4px">${esc(cat)}</div><table class="table" style="font-size:13px"><tbody>${rs.map(r=>`<tr><td style="width:36%">${esc(r.label)}</td><td style="width:20%">${compBadge(r.status,(r.status==='warn'||r.status==='due')?r.review_status:null)}</td><td>${esc(r.detail||'')}${r.review_note?`<div style="color:var(--muted);font-size:11px">City note: ${esc(r.review_note)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>`}).join('');
+  el.querySelector('.section-body').innerHTML=`<p style="margin:0 0 6px;font-size:13px">${open.length?`<strong>${open.length} item${open.length>1?'s':''} need${open.length>1?'':'s'} attention.</strong> Fix the record if something is missing, or the City will review it.`:'<strong>No open items.</strong>'} <span style="color:var(--muted)">Based on the last saved version and invoiced payments.</span> <a href="#" onclick="loadCompliancePanel(current());return false">Refresh</a></p><details ${open.length?'open':''}><summary style="cursor:pointer;font-size:13px">Show all checks</summary>${body}</details>`;
+}
+async function renderCompliance(){
+  let el=document.getElementById('view-compliance');
+  if(state.program!=='weho_lacahsa'){el.innerHTML=`<div class="page-head"><div><h1 class="page-title">LACAHSA Compliance</h1><p class="page-sub">These checks apply to the LACAHSA program. Switch to the WeHo LACAHSA Program to view them.</p></div></div>`;return}
+  el.innerHTML=`<div class="page-head"><div><h1 class="page-title">LACAHSA Compliance</h1><p class="page-sub">Loading…</p></div></div>`;
+  _comp.rows=await fetchCompliance(null);drawCompliance();
+}
+function drawCompliance(){
+  let el=document.getElementById('view-compliance'),rows=_comp.rows;
+  let isOpen=r=>(r.status==='warn'||r.status==='due')&&!r.review_status;
+  let byHH={};rows.forEach(r=>{(byHH[r.record_id]=byHH[r.record_id]||{id:r.record_id,hh:r.hh_id,agency:r.agency_id,checks:[]}).checks.push(r)});
+  let hhs=Object.values(byHH).sort((a,b)=>a.hh.localeCompare(b.hh,undefined,{numeric:true}));
+  let agencies=[...new Set(hhs.map(x=>x.agency))];
+  let vis=hhs.filter(x=>(_comp.agency==='all'||x.agency===_comp.agency)).map(x=>({...x,shown:x.checks.filter(c=>(_comp.cat==='all'||c.category===_comp.cat)&&(_comp.filter==='all'?true:_comp.filter==='open'?isOpen(c):_comp.filter==='reviewed'?!!c.review_status:c.status==='due'||(c.status==='warn'&&/Overdue/.test(c.detail||''))))})).filter(x=>_comp.filter==='all'||x.shown.length);
+  let openRows=rows.filter(isOpen),kpi=(l,v)=>`<div class="card kpi"><div class="label">${l}</div><div class="value">${v}</div></div>`;
+  let catCount=c=>openRows.filter(r=>r.category===c).length;
+  let sel=(id,cur,opts)=>`<select onchange="_comp.${id}=this.value;drawCompliance()">${opts.map(([v,l])=>`<option value="${v}" ${cur===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  let reviewCtl=c=>isAdmin()&&(c.status==='warn'||c.status==='due')?`<div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap"><select id="cr-s-${c.record_id}-${c.check_key}"><option value="">— Open —</option>${Object.entries(COMPLIANCE_REVIEW).map(([k,v])=>`<option value="${k}" ${c.review_status===k?'selected':''}>${esc(v)}</option>`).join('')}</select><input id="cr-n-${c.record_id}-${c.check_key}" style="flex:1;min-width:160px" placeholder="Note (required for an exception)" value="${esc(c.review_note||'')}"><button class="btn secondary" onclick="saveComplianceReview('${c.record_id}','${c.check_key}')">Save</button></div>${c.reviewed_by?`<div style="color:var(--muted);font-size:11px">${esc(c.reviewed_by)} · ${esc(c.reviewed_at?new Date(c.reviewed_at).toLocaleDateString():'')}</div>`:''}`:(c.review_note?`<div style="color:var(--muted);font-size:11px">City note: ${esc(c.review_note)}</div>`:'');
+  let cards=vis.map(x=>{let nOpen=x.checks.filter(isOpen).length;let list=(_comp.filter==='all'?x.checks:x.shown);
+    return `<div class="card" style="margin-bottom:10px"><div class="card-head"><div><strong>${esc(x.hh)}</strong> <span style="color:var(--muted);font-size:12px">· ${esc(agencyName(x.agency))}</span> ${nOpen?`<span class="status overdue" style="margin-left:6px">${nOpen} open</span>`:'<span class="status exited" style="margin-left:6px">No open items</span>'}</div><button class="btn secondary" onclick="openHHFromCompliance('${x.id}')">Open record</button></div><div class="card-body" style="padding-top:0"><table class="table" style="font-size:13px"><tbody>${list.map(c=>`<tr><td style="width:14%;color:var(--muted)">${esc(c.category)}</td><td style="width:26%">${esc(c.label)}</td><td style="width:16%">${compBadge(c.status,(c.status==='warn'||c.status==='due')?c.review_status:null)}</td><td>${esc(c.detail||'')}${reviewCtl(c)}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')||`<div class="card"><div class="card-body"><div class="empty-state compact"><strong>Nothing in this view</strong></div></div></div>`;
+  el.innerHTML=`<div class="page-head"><div><h1 class="page-title">LACAHSA Compliance</h1><p class="page-sub">Checks each LACAHSA household against the Exhibit G-1/G-2 guidelines. Items flagged here do not block entry; ${isCity()?'review each one and mark it OK, approve an exception, or send it back for correction.':'fix the record where something is missing; the City reviews the rest.'}</p></div><button class="btn secondary" onclick="renderCompliance()">Refresh</button></div>
+  <div class="cards" style="grid-template-columns:repeat(4,1fr)">${kpi('Open items',openRows.length)}${COMPLIANCE_CATS.map(c=>kpi(c,catCount(c))).join('')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0">${sel('filter',_comp.filter,[['open','Open items'],['followup','Follow-ups due or overdue'],['reviewed','Reviewed by City'],['all','All checks']])}${agencies.length>1?sel('agency',_comp.agency,[['all','All agencies'],...agencies.map(a=>[a,agencyName(a)])]):''}${sel('cat',_comp.cat,[['all','All categories'],...COMPLIANCE_CATS.map(c=>[c,c])])}</div>
+  ${cards}
+  <p style="color:var(--muted);font-size:12px;margin-top:14px">Income limits: LA County 2025 (eff. 5/12/2025) and 2026 (eff. 6/23/2026) tables, using the table in effect on the intake date. Payment caps use invoiced payments for the same person across LACAHSA records: $18,000 per contract year (Oct–Sep), $36,000 per 24 months, 6 months maximum. Follow-ups are due 3, 6 and 12 months after assistance ends and are overdue 30 days after the due date.</p>`;
+}
+async function saveComplianceReview(rid,key){
+  let st=document.getElementById(`cr-s-${rid}-${key}`).value,note=document.getElementById(`cr-n-${rid}-${key}`).value.trim();
+  if(st==='exception_approved'&&!note){toast('Add a note explaining the exception.','err');return}
+  if(DEMO_MODE){let r=_comp.rows.find(x=>x.record_id===rid&&x.check_key===key);if(r){r.review_status=st||null;r.review_note=note||null;r.reviewed_by=state.profile.email}drawCompliance();toast('Saved (demo).','ok');return}
+  let {error}=await sb.rpc('rap_set_compliance_review',{p_record_id:rid,p_check_key:key,p_status:st||null,p_note:note});
+  if(error){toast('Save failed: '+error.message,'err');return}
+  toast('Review saved.','ok');renderCompliance();
+}
+function openHHFromCompliance(id){let h=state.households.find(x=>x.id===id);if(!h){toast('That record is not loaded for the current program view.','err');return}state.hhTab='intake';renderEditor(h)}
+
 async function renderDupes(){
   let el=document.getElementById('view-dupes');
   if(!isCity()){el.innerHTML=`<div class="page-head"><div><h1 class="page-title">Duplicate Review</h1><p class="page-sub">You do not have access to this section.</p></div></div>`;return}
