@@ -2616,8 +2616,21 @@ const RAP_RULES={
   dob_gender_last_initial:'Same date of birth, gender and last initial',
   dob_day_month_swapped_last_name:'Same last name, date of birth with day/month swapped',
   same_address_unit:'Same street address and unit',
-  same_name_dob_close:'Same name, date of birth within one year'
+  same_name_dob_close:'Same name, date of birth within one year',
+  dob_month_day_last_name:'Same birthday (month/day) and similar last name; birth year differs',
+  dob_nickname_last_name:'Same date of birth, similar last name, nickname of first name',
+  nickname_last_name_birth_year:'Similar last name, nickname of first name, born within one year',
+  name_birth_year:'Same first and last name, born within one year',
+  last_sounds_alike_first_initial_birth_year:'Similar-sounding last name, same first initial, born within one year',
+  first3_last_initial_birth_year:'Same first 3 letters of first name and last initial, born within one year',
+  partial_last_name_birth_year:'Last name is part of the other (e.g., compound name), born within one year',
+  names_swapped:'First and last name entered in reverse',
+  same_building_unit_missing_last_initial:'Same building (unit missing on one record), same last initial',
+  same_building_unit_missing:'Same building (unit missing on one record)',
+  same_name_age_differs:'Same first and last name; age does not match'
 };
+function dobText(p){if(!p)return'—';if(p.dob)return p.dob;if(p.birth_year)return `DOB not recorded · born ~${p.birth_year}${p.birth_year_estimated?' (est. from age)':''}`;return'—'}
+function birthYearFromAge(age,asOf){let a=parseInt(age,10);if(isNaN(a))return null;let y=new Date(((asOf||todayStr()))+'T00:00:00').getFullYear();return isNaN(y)?null:y-a}
 const RAP_TIER={high:'Strong match',medium:'Possible match',low:'Weak match'};
 const RAP_FLAG_STATUS={pending:'Pending review',confirmed_duplicate:'Confirmed duplicate',not_duplicate:'Not a duplicate',eligible_both:'Same household — eligible in both'};
 function rapRules(r){return (r||[]).map(x=>RAP_RULES[x]||x).join('; ')}
@@ -2671,7 +2684,7 @@ function switchProgram(id){if(id&&id!==state.program)enterProgram(id)}
 async function loadProfilesAndFlags(){
   if(DEMO_MODE)return;
   let [p,f]=await Promise.all([
-    sb.from('rap_households').select('id,agency_id,hh_code,first_name,last_name,dob,gender,address_line,unit,zip'),
+    sb.from('rap_households').select('id,agency_id,hh_code,first_name,last_name,dob,birth_year,birth_year_estimated,gender,address_line,unit,zip'),
     sb.from('rap_duplicate_flags').select('id,household_id,matched_household_id,scope,tier,status')
   ]);
   if(p.error)console.warn('Profile load failed',p.error);else state.profiles=Object.fromEntries((p.data||[]).map(x=>[x.id,x]));
@@ -2679,17 +2692,17 @@ async function loadProfilesAndFlags(){
 }
 function profileOf(h){return h&&h.profile_id?state.profiles[h.profile_id]:null}
 function pendingFlagsFor(pid){return pid?(state.flags||[]).filter(f=>f.status==='pending'&&(f.household_id===pid||f.matched_household_id===pid)):[]}
-function clientCellHtml(h){let p=profileOf(h);if(!p)return `<span class="flag-badge" title="Add first name, last name and date of birth to enable duplicate checks">Identity missing</span>`;return esc(`${p.first_name} ${String(p.last_name||'').charAt(0)}.`)}
+function clientCellHtml(h){let p=profileOf(h);if(!p)return `<span class="flag-badge" title="Add first name, last name and date of birth (or age) to enable duplicate checks">Identity missing</span>`;return esc(`${p.first_name} ${String(p.last_name||'').charAt(0)}.`)}
 function dupFlagBadge(h){return pendingFlagsFor(h&&h.profile_id).length?`<span class="flag-badge" title="Possible duplicate under City review">Duplicate review</span>`:''}
 function canEditIdentity(){return !isCity()||isAdmin()}
 function identitySectionHtml(h){
   let p=profileOf(h);
   if(!p){
-    return `<div class="section"><div class="section-title">Client Identity</div><div class="section-body"><div class="closeout-warning" style="margin:0 0 14px">Client identity missing. Add name and date of birth.</div>${canEditIdentity()?`<button class="btn" onclick="openIdentityModal('link')">Add identity &amp; run duplicate check</button>`:''}</div></div>`;
+    return `<div class="section"><div class="section-title">Client Identity</div><div class="section-body"><div class="closeout-warning" style="margin:0 0 14px">Client identity missing. Add name and date of birth (or age if date of birth is unknown).</div>${canEditIdentity()?`<button class="btn" onclick="openIdentityModal('link')">Add identity &amp; run duplicate check</button>`:''}</div></div>`;
   }
   let flags=pendingFlagsFor(p.id);
   let addr=[p.address_line,p.unit,p.zip].filter(Boolean).join(', ')||'—';
-  return `<div class="section"><div class="section-title">Client Identity</div><div class="section-body">${flags.length?`<div class="closeout-warning" style="margin:0 0 14px">Possible duplicate under City review.</div>`:''}<div class="form-grid"><div class="field"><label>Name</label><input readonly value="${esc(p.first_name+' '+p.last_name)}"></div><div class="field"><label>Date of birth</label><input readonly value="${esc(p.dob||'')}"></div><div class="field"><label>Gender</label><input readonly value="${esc(p.gender||'—')}"></div><div class="field"><label>Address</label><input readonly value="${esc(addr)}"></div></div>${canEditIdentity()?`<button class="btn secondary sm" onclick="openIdentityModal('edit')">Edit identity</button>`:''}</div></div>`;
+  return `<div class="section"><div class="section-title">Client Identity</div><div class="section-body">${flags.length?`<div class="closeout-warning" style="margin:0 0 14px">Possible duplicate under City review.</div>`:''}<div class="form-grid"><div class="field"><label>Name</label><input readonly value="${esc(p.first_name+' '+p.last_name)}"></div><div class="field"><label>Date of birth</label><input readonly value="${esc(dobText(p))}"></div><div class="field"><label>Gender</label><input readonly value="${esc(p.gender||'—')}"></div><div class="field"><label>Address</label><input readonly value="${esc(addr)}"></div></div>${canEditIdentity()?`<button class="btn secondary sm" onclick="openIdentityModal('edit')">Edit identity</button>`:''}</div></div>`;
 }
 
 // ---------- Identity modal ----------
@@ -2701,7 +2714,8 @@ function openIdentityModal(mode){
   let p=h?profileOf(h):null;
   let agency=mode==='new'?(isCity()?(['apla','ncjw'].includes(state.agencyFilter)?state.agencyFilter:'apla'):state.profile.agency_id):h.agency_id;
   _idm={mode,agency,profileId:p?p.id:null,
-    form:{first_name:p?p.first_name:'',last_name:p?p.last_name:'',dob:p?p.dob:'',gender:p?(p.gender||''):(h&&h.gender)||'',address_line:p?(p.address_line||''):'',unit:p?(p.unit||''):'',zip:p?(p.zip||''):''},
+    intakeDate:(h&&dateOnly(h.intake_date))||todayStr(),
+    form:{first_name:p?p.first_name:'',last_name:p?p.last_name:'',dob:p?(p.dob||''):'',age:(h&&h.age_primary!=null&&h.age_primary!=='')?String(h.age_primary):(p&&!p.dob&&p.birth_year?String(new Date(((h&&dateOnly(h.intake_date))||todayStr())+'T00:00:00').getFullYear()-p.birth_year):''),gender:p?(p.gender||''):(h&&h.gender)||'',address_line:p?(p.address_line||''):'',unit:p?(p.unit||''):'',zip:p?(p.zip||''):''},
     check:null,cert:{base:false,overrideReason:'',overrideCert:false,crossType:'',verification:'',crossExplanation:'',crossCert:false},busy:false,error:''};
   document.getElementById('identity-modal-title').textContent=mode==='new'?'New household — client identity & duplicate check':mode==='link'?'Add client identity & duplicate check':'Edit client identity';
   renderIdentityModal();
@@ -2709,24 +2723,26 @@ function openIdentityModal(mode){
 }
 function closeIdentityModal(){document.getElementById('identity-modal').classList.remove('open');_idm=null}
 function idmField(k,label,type='text',opts){
-  let v=_idm.form[k]||'',req=['first_name','last_name','dob'].includes(k)?' *':'';
+  let v=_idm.form[k]||'',req=['first_name','last_name'].includes(k)?' *':'';
   if(type==='select')return `<div class="field"><label>${label}${req}</label><select onchange="idmSet('${k}',this.value)"><option value="">— Select —</option>${opts.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
-  return `<div class="field"><label>${label}${req}</label><input type="${type}" ${type==='date'?`max="${todayStr()}" min="1900-01-01"`:''} value="${esc(v)}" onchange="idmSet('${k}',this.value)"></div>`;
+  return `<div class="field"><label>${label}${req}</label><input type="${type}" ${type==='date'?`max="${todayStr()}" min="1900-01-01"`:''}${type==='number'?' min="0" max="119" step="1"':''} value="${esc(v)}" onchange="idmSet('${k}',this.value)"></div>`;
 }
 function renderIdentityModal(){
   let agencySel=(_idm.mode==='new'&&isCity())?`<div class="field"><label>Agency *</label><select onchange="_idm.agency=this.value;_idm.check=null;renderIdmResults()"><option value="apla" ${_idm.agency==='apla'?'selected':''}>APLA Health</option><option value="ncjw" ${_idm.agency==='ncjw'?'selected':''}>NCJW | LA</option></select></div>`:'';
   let action=_idm.mode==='edit'
     ?`<button class="btn" onclick="saveIdentityEdit()">Save changes</button>`
     :`<button class="btn" onclick="runIdentityCheck()">Check for existing records</button>`;
-  document.getElementById('identity-modal-body').innerHTML=`<div class="form-grid">${agencySel}${idmField('first_name','First name')}${idmField('last_name','Last name')}${idmField('dob','Date of birth','date')}${idmField('gender','Gender','select',GENDER)}${idmField('address_line','Street address (rental unit)')}${idmField('unit','Unit / Apt')}${idmField('zip','ZIP')}</div><div style="display:flex;justify-content:flex-end;gap:10px"><button class="btn secondary" onclick="closeIdentityModal()">Cancel</button>${action}</div><div id="idm-results" style="margin-top:16px"></div>`;
+  document.getElementById('identity-modal-body').innerHTML=`<p class="section-intro" style="margin:0 0 10px">Enter date of birth when known. If it is unknown, enter the client's age at intake; the duplicate check will use an estimated birth year.</p><div class="form-grid">${agencySel}${idmField('first_name','First name')}${idmField('last_name','Last name')}${idmField('dob','Date of birth','date')}${idmField('age','Age at intake (if date of birth unknown)','number')}${idmField('gender','Gender','select',GENDER)}${idmField('address_line','Street address (rental unit)')}${idmField('unit','Unit / Apt')}${idmField('zip','ZIP')}</div><div style="display:flex;justify-content:flex-end;gap:10px"><button class="btn secondary" onclick="closeIdentityModal()">Cancel</button>${action}</div><div id="idm-results" style="margin-top:16px"></div>`;
   renderIdmResults();
 }
 function idmSet(k,v){_idm.form[k]=v;if(_idm.mode!=='edit'&&_idm.check){_idm.check=null;renderIdmResults()}}
 function idmCert(k,v){_idm.cert[k]=v;let b=document.getElementById('idm-create');if(b)b.disabled=!idmReady()}
 function idmValidate(){
   let f=_idm.form;
-  if(!String(f.first_name).trim()||!String(f.last_name).trim()||!f.dob){toast('First name, last name and date of birth are required.','err');return false}
-  if(f.dob>todayStr()||f.dob<'1900-01-01'){toast('Enter a valid date of birth.','err');return false}
+  if(!String(f.first_name).trim()||!String(f.last_name).trim()){toast('First name and last name are required.','err');return false}
+  if(!f.dob&&(f.age===''||f.age==null)){toast('Enter a date of birth, or the client\'s age at intake if the date of birth is unknown.','err');return false}
+  if(f.dob&&(f.dob>todayStr()||f.dob<'1900-01-01')){toast('Enter a valid date of birth.','err');return false}
+  if(!f.dob){let a=parseInt(f.age,10);if(isNaN(a)||a<0||a>119||String(a)!==String(f.age).trim()){toast('Enter a whole-number age between 0 and 119.','err');return false}}
   return true;
 }
 function idmReady(){
@@ -2743,7 +2759,7 @@ async function runIdentityCheck(){
   _idm.error='';
   if(DEMO_MODE){_idm.check={same_agency:[],other_agency:[],requires_same_agency_override:false,requires_cross_agency_certification:false};renderIdmResults();return}
   document.getElementById('idm-results').innerHTML=`<div class="msg info">Checking all agencies and programs…</div>`;
-  let {data,error}=await sb.rpc('rap_check_household',{p_agency_id:_idm.agency,p_first:f.first_name.trim(),p_last:f.last_name.trim(),p_dob:f.dob,p_gender:f.gender||null,p_address:f.address_line||null,p_unit:f.unit||null,p_exclude:_idm.profileId||null});
+  let {data,error}=await sb.rpc('rap_check_household',{p_agency_id:_idm.agency,p_first:f.first_name.trim(),p_last:f.last_name.trim(),p_dob:f.dob||null,p_gender:f.gender||null,p_address:f.address_line||null,p_unit:f.unit||null,p_exclude:_idm.profileId||null,p_birth_year:f.dob?null:birthYearFromAge(f.age,_idm.intakeDate)});
   if(error){_idm.error=friendlyDbError(error,'Duplicate check failed');_idm.check=null}else _idm.check=data;
   renderIdmResults();
 }
@@ -2754,11 +2770,11 @@ function renderIdmResults(){
   let k=_idm.check,c=_idm.cert,same=k.same_agency||[],other=k.other_agency||[],parts=[];
   if(!same.length&&!other.length)parts.push(`<div class="msg ok" style="margin-top:0">No matching records found in any agency or program.</div>`);
   if(same.length){
-    let rows=same.map(m=>`<tr><td><strong>${esc(m.hh_code||'—')}</strong></td><td>${esc(m.first_name+' '+m.last_name)}</td><td>${esc(m.dob)}</td><td>${tierBadge(m.tier)}<div style="font-size:11px;color:var(--muted);margin-top:3px">${esc(rapRules(m.rules))}</div></td><td><button class="btn secondary sm" onclick="useExistingProfile('${escJs(m.household_id)}')">${_idm.mode==='new'?'Use this client':'Link to this client'}</button></td></tr>`).join('');
-    parts.push(`<div class="section"><div class="section-title">Matching clients at your agency</div><div class="section-body"><p class="section-intro">If this is the same client, use the existing profile.</p><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>DOB</th><th>Match</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${k.requires_same_agency_override?`<div class="cert-box"><strong>Create a separate profile anyway (override)</strong><div class="field" style="margin-top:10px"><label>Written explanation (25+ characters) *</label><textarea oninput="idmCert('overrideReason',this.value)" placeholder="e.g., Different person — verified photo ID; father and son share name and DOB year">${esc(c.overrideReason)}</textarea></div><label class="cert-check"><input type="checkbox" ${c.overrideCert?'checked':''} onchange="idmCert('overrideCert',this.checked)"><span>I certify that this household is not the same as the matching profile(s) at my agency, or that a separate profile is required for the reason stated.</span></label></div>`:''}</div></div>`);
+    let rows=same.map(m=>`<tr><td><strong>${esc(m.hh_code||'—')}</strong></td><td>${esc(m.first_name+' '+m.last_name)}</td><td>${esc(dobText(m))}</td><td>${tierBadge(m.tier)}<div style="font-size:11px;color:var(--muted);margin-top:3px">${esc(rapRules(m.rules))}</div></td><td><button class="btn secondary sm" onclick="useExistingProfile('${escJs(m.household_id)}')">${_idm.mode==='new'?'Use this client':'Link to this client'}</button></td></tr>`).join('');
+    parts.push(`<div class="section"><div class="section-title">Matching clients at your agency</div><div class="section-body"><p class="section-intro">If this is the same client, use the existing profile.</p><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>DOB / birth year</th><th>Match</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${k.requires_same_agency_override?`<div class="cert-box"><strong>Create a separate profile anyway (override)</strong><div class="field" style="margin-top:10px"><label>Written explanation (25+ characters) *</label><textarea oninput="idmCert('overrideReason',this.value)" placeholder="e.g., Different person — verified photo ID; father and son share name and DOB year">${esc(c.overrideReason)}</textarea></div><label class="cert-check"><input type="checkbox" ${c.overrideCert?'checked':''} onchange="idmCert('overrideCert',this.checked)"><span>I certify that this household is not the same as the matching profile(s) at my agency, or that a separate profile is required for the reason stated.</span></label></div>`:''}</div></div>`);
   }
   if(other.length){
-    let items=other.map(m=>`<li style="margin-bottom:6px"><strong>${esc(m.agency_name)}</strong> ${tierBadge(m.tier)}${m.first_name?` · ${esc(m.first_name+' '+m.last_name)} · ${esc(m.dob)} · ${esc(m.hh_code||'')}`:''}<div style="font-size:11.5px;color:var(--muted)">${esc(rapRules(m.rules))}</div></li>`).join('');
+    let items=other.map(m=>`<li style="margin-bottom:6px"><strong>${esc(m.agency_name)}</strong> ${tierBadge(m.tier)}${m.first_name?` · ${esc(m.first_name+' '+m.last_name)} · ${esc(dobText(m))} · ${esc(m.hh_code||'')}`:''}<div style="font-size:11.5px;color:var(--muted)">${esc(rapRules(m.rules))}</div></li>`).join('');
     parts.push(`<div class="section"><div class="section-title">Possible match at another agency</div><div class="section-body"><ul style="margin:0 0 12px;padding-left:18px">${items}</ul>${k.requires_cross_agency_certification?`<div class="cert-box"><strong>Verification required before saving</strong><div style="display:grid;gap:8px;margin:10px 0"><label class="cert-check"><input type="radio" name="idm-cross" ${c.crossType==='not_served'?'checked':''} onchange="idmCert('crossType','not_served')"><span>Verified: this household is <strong>not</strong> currently receiving and <strong>has not</strong> received rental assistance through the other agency or program.</span></label><label class="cert-check"><input type="radio" name="idm-cross" ${c.crossType==='served_eligible'?'checked':''} onchange="idmCert('crossType','served_eligible')"><span>This household <strong>has</strong> been served by the other agency or program and remains eligible (explain why below).</span></label></div><div class="form-grid"><div class="field"><label>How was this verified? *</label><input value="${esc(c.verification)}" oninput="idmCert('verification',this.value)" placeholder="e.g., Called APLA intake on 11/11; client attestation"></div><div class="field"><label>Explanation (25+ characters) *</label><textarea oninput="idmCert('crossExplanation',this.value)">${esc(c.crossExplanation)}</textarea></div></div><label class="cert-check"><input type="checkbox" ${c.crossCert?'checked':''} onchange="idmCert('crossCert',this.checked)"><span>I certify that the information above is accurate.</span></label></div>`:`<p class="section-intro">Weak match: you can continue.</p>`}</div></div>`);
   }
   parts.push(`<div class="cert-box"><label class="cert-check"><input type="checkbox" ${c.base?'checked':''} onchange="idmCert('base',this.checked)"><span>I certify that I searched existing records in this portal for this household before creating this profile.</span></label></div>`);
@@ -2771,12 +2787,13 @@ async function createIdentity(){
   _idm.busy=true;
   let f=_idm.form,c=_idm.cert,mode=_idm.mode,agency=_idm.agency;
   let h=mode==='link'?current():null;
-  let profile={agency_id:agency,hh_code:h?h.hh_id:nextHHId(agency),first_name:f.first_name.trim(),last_name:f.last_name.trim(),dob:f.dob,gender:f.gender||null,address_line:f.address_line||null,unit:f.unit||null,zip:f.zip||null};
+  let profile={agency_id:agency,hh_code:h?h.hh_id:nextHHId(agency),first_name:f.first_name.trim(),last_name:f.last_name.trim(),dob:f.dob||null,gender:f.gender||null,address_line:f.address_line||null,unit:f.unit||null,zip:f.zip||null};
+  if(!f.dob){profile.age=parseInt(f.age,10);profile.intake_date=_idm.intakeDate;profile.birth_year=birthYearFromAge(f.age,_idm.intakeDate)}
   let cert={dedup_check_conducted:true};
   if(_idm.check.requires_same_agency_override)cert.same_agency_override_reason=c.overrideReason.trim();
   if(_idm.check.requires_cross_agency_certification)Object.assign(cert,{cross_agency_type:c.crossType,verification_method:c.verification.trim(),cross_agency_explanation:c.crossExplanation.trim()});
   let pid,flags=0;
-  if(DEMO_MODE){pid=uid('prof');state.profiles[pid]={id:pid,...profile}}
+  if(DEMO_MODE){pid=uid('prof');state.profiles[pid]={id:pid,...profile,birth_year_estimated:!profile.dob}}
   else{
     let {data,error}=await sb.rpc('rap_create_household',{p_profile:profile,p_cert:cert});
     if(error){_idm.busy=false;_idm.error=friendlyDbError(error,'Could not create profile');renderIdmResults();return}
@@ -2787,7 +2804,7 @@ async function createIdentity(){
   closeIdentityModal();
   await logAct(flags?'Created client profile (sent to duplicate review)':'Created client profile',profile.hh_code,agency);
   if(mode==='new'){newHHRecord(agency,p)}
-  else{h.profile_id=pid;if(!h.age_primary)h.age_primary=ageFromDob(p.dob,dateOnly(h.intake_date)||undefined);let ok=await persistHH(h);if(!ok){h.profile_id=null}renderEditor(h)}
+  else{h.profile_id=pid;if(!h.age_primary)h.age_primary=p.dob?ageFromDob(p.dob,dateOnly(h.intake_date)||undefined):(f.age!==''?parseInt(f.age,10):h.age_primary);let ok=await persistHH(h);if(!ok){h.profile_id=null}renderEditor(h)}
   if(flags)toast('Profile created. Possible match sent to City review.','ok');
 }
 async function useExistingProfile(pid){
@@ -2809,7 +2826,8 @@ async function useExistingProfile(pid){
 async function saveIdentityEdit(){
   if(!idmValidate())return;
   let f=_idm.form,pid=_idm.profileId;
-  let row={first_name:f.first_name.trim(),last_name:f.last_name.trim(),dob:f.dob,gender:f.gender||null,address_line:f.address_line||null,unit:f.unit||null,zip:f.zip||null,updated_by:state.profile.email};
+  let row={first_name:f.first_name.trim(),last_name:f.last_name.trim(),dob:f.dob||null,gender:f.gender||null,address_line:f.address_line||null,unit:f.unit||null,zip:f.zip||null,updated_by:state.profile.email};
+  if(!f.dob){row.birth_year=birthYearFromAge(f.age,_idm.intakeDate);row.birth_year_estimated=true}
   if(DEMO_MODE){Object.assign(state.profiles[pid],row);closeIdentityModal();renderEditor(current());return}
   let before=(state.flags||[]).length;
   let {error}=await sb.from('rap_households').update(row).eq('id',pid);
@@ -2837,7 +2855,7 @@ async function renderDupes(){
 }
 function dupSideHtml(s,label){
   let recs=(s.records||[]).map(r=>`<div style="font-size:12px">${esc(r.hh_id||'—')} · ${esc((PROGRAMS[r.program_id]||{}).short||r.program_id)} · ${esc(r.intake_date||'no intake')} → ${esc(r.assistance_end||'open')}</div>`).join('')||'<div style="font-size:12px;color:var(--muted)">No program records yet</div>';
-  return `<div class="report-highlight"><h3>${label} · ${esc(agencyName(s.agency_id))}</h3><p><strong>${esc(s.first_name+' '+s.last_name)}</strong><br>DOB ${esc(s.dob)} · ${esc(s.gender||'—')}<br>${esc(s.address||'No address')}<br><span style="color:var(--muted)">Profile created ${esc(dateOnly(s.created_at))} by ${esc(s.created_by||'—')}</span></p><div style="margin-top:8px">${recs}</div></div>`;
+  return `<div class="report-highlight"><h3>${label} · ${esc(agencyName(s.agency_id))}</h3><p><strong>${esc(s.first_name+' '+s.last_name)}</strong><br>${esc(s.dob?'DOB '+s.dob:dobText(s))} · ${esc(s.gender||'—')}<br>${esc(s.address||'No address')}<br><span style="color:var(--muted)">Profile created ${esc(dateOnly(s.created_at))} by ${esc(s.created_by||'—')}</span></p><div style="margin-top:8px">${recs}</div></div>`;
 }
 function drawDupes(){
   let all=_dupes.queue,list=all.filter(f=>_dupes.filter==='all'?true:_dupes.filter==='pending'?f.status==='pending':f.status!=='pending');
@@ -2845,7 +2863,7 @@ function drawDupes(){
   let cards=list.map(f=>{
     let certs=(f.certifications||[]).map(c=>`<tr><td>${esc(c.cert_type.replace(/_/g,' '))}</td><td>${esc(c.verification_method||'')}${c.verification_method&&c.explanation?' — ':''}${esc(c.explanation||'')}<div style="color:var(--muted);font-size:11px">${esc(c.certified_by)} · ${esc(c.certified_at?new Date(c.certified_at).toLocaleString():'')}</div></td></tr>`).join('');
     let resolve=isAdmin()?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><select id="flag-status-${f.id}">${Object.entries(RAP_FLAG_STATUS).map(([k,v])=>`<option value="${k}" ${f.status===k?'selected':''}>${esc(v)}</option>`).join('')}</select><input id="flag-note-${f.id}" style="flex:1;min-width:220px" placeholder="Resolution note" value="${esc(f.resolution_note||'')}"><button class="btn sm" onclick="resolveFlag('${f.id}')">Save</button></div>`:'';
-    return `<div class="card" style="margin-bottom:14px"><div class="card-head"><div>${tierBadge(f.tier)} <strong style="margin-left:6px">${f.scope==='cross_agency'?'Different agencies':'Same agency'}</strong> <span style="color:var(--muted);font-size:12px">· flagged ${esc(dateOnly(f.created_at))} on ${esc(f.source==='edit'?'identity edit':'profile creation')}</span></div><span class="status ${f.status==='pending'?'due-soon':'exited'}">${esc(RAP_FLAG_STATUS[f.status]||f.status)}</span></div><div class="card-body"><p class="section-intro" style="margin:0 0 10px"><strong>Why flagged:</strong> ${esc(rapRules(f.rules))}</p><div class="report-mini-grid">${dupSideHtml(f.a,'New profile')}${dupSideHtml(f.b,'Existing profile')}</div>${certs?`<table class="print-table" style="margin-top:12px"><thead><tr><th>Agency certification</th><th>Detail</th></tr></thead><tbody>${certs}</tbody></table>`:''}${f.resolved_by?`<p class="section-intro" style="margin:10px 0 0">Resolved by ${esc(f.resolved_by)} on ${esc(f.resolved_at?new Date(f.resolved_at).toLocaleString():'')}${f.resolution_note?`: ${esc(f.resolution_note)}`:''}</p>`:''}${resolve}</div></div>`;
+    return `<div class="card" style="margin-bottom:14px"><div class="card-head"><div>${tierBadge(f.tier)} <strong style="margin-left:6px">${f.scope==='cross_agency'?'Different agencies':'Same agency'}</strong> <span style="color:var(--muted);font-size:12px">· flagged ${esc(dateOnly(f.created_at))} on ${esc(f.source==='edit'?'identity edit':f.source==='backfill'?'data backfill':f.source==='payment'?'payment check':'profile creation')}</span></div><span class="status ${f.status==='pending'?'due-soon':'exited'}">${esc(RAP_FLAG_STATUS[f.status]||f.status)}</span></div><div class="card-body"><p class="section-intro" style="margin:0 0 10px"><strong>Why flagged:</strong> ${esc(rapRules(f.rules))}</p><div class="report-mini-grid">${dupSideHtml(f.a,'New profile')}${dupSideHtml(f.b,'Existing profile')}</div>${certs?`<table class="print-table" style="margin-top:12px"><thead><tr><th>Agency certification</th><th>Detail</th></tr></thead><tbody>${certs}</tbody></table>`:''}${f.resolved_by?`<p class="section-intro" style="margin:10px 0 0">Resolved by ${esc(f.resolved_by)} on ${esc(f.resolved_at?new Date(f.resolved_at).toLocaleString():'')}${f.resolution_note?`: ${esc(f.resolution_note)}`:''}</p>`:''}${resolve}</div></div>`;
   }).join('')||`<div class="card"><div class="card-body"><div class="empty-state compact"><strong>No flags in this view</strong></div></div></div>`;
   let progs=s=>String(s||'').split(',').map(p=>(PROGRAMS[p]||{}).short||p).join(', ');
   let side=(ag,hh,pr,f,l,t)=>`<td>${esc(agencyName(ag))}<div style="font-size:11px;color:var(--muted)">${esc(hh)} · ${esc(progs(pr))}</div></td><td>${esc(portalDate(f))} – ${esc(portalDate(l))}</td><td>${money(t)}</td>`;
