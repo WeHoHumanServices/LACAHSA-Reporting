@@ -1872,7 +1872,8 @@ function followupReplaceEarly(h,k,v){
 }
 // A payment for a month after assistance ended may mean assistance was really extended. The schedule is not changed; it is flagged.
 function paymentAfterEnd(h){
-  let end=dateOnly(h.assistance_end);if(!end)return '';let stop=end.slice(0,7),p=((state.pf||{}).pay||{})[[h.agency_id,h.program_id||state.program,h.hh_id].join('|')],rows=p&&p.rows.length?p.rows.map(d=>{let b=new Date(`1 ${d.billing_month||''}`);return isNaN(b)?dateOnly(d.payment_date):localISODate(b)}):(h.assistance_log||[]).map(e=>dateOnly(e.date));
+  let end=dateOnly(h.assistance_end);if(!end)return '';let stop=end.slice(0,7),p=((state.pf||{}).pay||{})[[h.agency_id,h.program_id||state.program,h.hh_id].join('|')],rows=[...(p?p.rows:[]).map(d=>{let b=new Date(`1 ${d.billing_month||''}`);return isNaN(b)?dateOnly(d.payment_date):localISODate(b)}),...(h.assistance_log||[]).map(e=>dateOnly(e.date))]; // either record can be ahead of the other
+ 
   return rows.filter(d=>d&&d.slice(0,7)>stop).sort().pop()||'';
 }
 // What a recorded status means. Unknown is never counted as stable.
